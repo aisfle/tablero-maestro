@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Pedal Rig — Unified Studio &amp; Index Auditor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #121316; }
+    ::-webkit-scrollbar-thumb { background: #2A2D36; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3B3F4C; }
+    .dropzone-active {
+      border-color: #00A8CC !important;
+      background-color: rgba(0, 168, 204, 0.06) !important;
+    }
+  </style>
+</head>
+<body class="bg-[#121316] text-white font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Header sobrio -->
+  <header class="bg-[#181A20] border-b border-[#2A2D36] px-4 sm:px-6 py-3 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-[#121316] border border-[#2A2D36] flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-sliders text-[#00A8CC] text-xs"></i>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">
+            My Pedal Rig — Unified Studio
+          </h1>
+          <p class="text-[11px] text-[#9CA3AF]">
+            Fotos 400×400 JPG (.zip) · Catálogo Quirúrgico &amp; Auditoría de Index
+          </p>
+        </div>
+      </div>
+
+      <!-- Pestañas superiores compactas -->
+      <nav class="flex items-center gap-1.5 bg-[#121316] p-1 rounded-lg border border-[#2A2D36] self-start sm:self-auto">
+        <button id="nav-tab-images" type="button" onclick="switchToolTab('images')"
+          class="px-3 py-1.5 rounded-md text-xs font-medium bg-[#1F222A] text-white border border-[#343846] transition-all cursor-pointer">
+          <i class="fa-solid fa-image text-[#00A8CC] mr-1.5"></i>1. Fotos 400×400 JPG
+        </button>
+        <button id="nav-tab-catalog" type="button" onclick="switchToolTab('catalog')"
+          class="px-3 py-1.5 rounded-md text-xs font-medium text-[#9CA3AF] hover:text-white border border-transparent transition-all cursor-pointer">
+          <i class="fa-solid fa-wand-magic-sparkles text-[#8B5CF6] mr-1.5"></i>2. Catálogo &amp; Auditoría
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast discreto -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 hidden max-w-md bg-[#181A20] border border-[#2A2D36] text-white px-3.5 py-2.5 rounded-lg shadow-xl text-xs font-mono flex items-center gap-2">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-[#00A8CC] shrink-0"></i>
+    <span id="toast-text">Listo.</span>
+  </div>
+
+  <!-- Modal Vista Previa en Vivo (Antes / Después) -->
+  <div id="live-preview-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs flex flex-col p-3 sm:p-5">
+    <div class="bg-[#181A20] border border-[#2A2D36] rounded-xl flex flex-col flex-1 overflow-hidden shadow-2xl">
+      <div class="px-4 py-2.5 border-b border-[#2A2D36] flex items-center justify-between gap-2 bg-[#121316]">
+        <div class="flex items-center gap-2 text-xs font-mono">
+          <span id="live-modal-badge" class="px-2 py-0.5 rounded bg-[#1F222A] border border-[#2A2D36] text-[#00A8CC]">Vista Previa</span>
+          <span id="live-modal-title" class="text-[#9CA3AF] truncate">index</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="openCurrentPreviewInNewTab()"
+            class="px-2.5 py-1 rounded-md bg-[#181A20] hover:bg-[#23262F] text-white border border-[#2A2D36] text-xs font-medium cursor-pointer transition-colors">
+            <i class="fa-solid fa-arrow-up-right-from-square text-[#00A8CC] mr-1"></i>Abrir en pestaña nueva
+          </button>
+          <button type="button" onclick="closeLivePreviewModal()"
+            class="px-2.5 py-1 rounded-md bg-[#181A20] hover:bg-[#23262F] text-[#9CA3AF] hover:text-white border border-[#2A2D36] text-xs font-medium cursor-pointer transition-colors">
+            <i class="fa-solid fa-xmark mr-1"></i>Cerrar
+          </button>
+        </div>
+      </div>
+      <iframe id="live-preview-iframe" class="w-full flex-1 bg-[#121316] border-0"></iframe>
+    </div>
+  </div>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
+
+    <!-- =====================================================================
+         PESTAÑA 1: CONVERSOR MASIVO DE IMÁGENES A 400x400 JPG + ZIP
+         ===================================================================== -->
+    <section id="panel-images" class="space-y-4">
+      <div class="bg-[#181A20] border border-[#2A2D36] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#2A2D36] pb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i class="fa-solid fa-crop-simple text-[#00A8CC]"></i>
+              <span>Conversor de Imágenes a 400×400 JPG (100% calidad)</span>
+            </h2>
+            <p class="text-xs text-[#9CA3AF] mt-0.5">
+              Encuadra proporcionalmente cada archivo en <span class="font-mono text-white">400×400 px</span> sobre fondo blanco (<span class="font-mono text-white">#FFFFFF</span>) conservando su nombre de código en <span class="font-mono text-white">.jpg</span>.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-[#121316] border border-[#2A2D36] rounded-lg px-2.5 py-1.5 text-xs font-mono">
+              <span class="text-[#9CA3AF]">Margen interno:</span>
+              <select id="jpg-padding-select" onchange="reprocessAllImages()" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer">
+                <option value="0" selected class="bg-[#121316]">0 px (Sin margen)</option>
+                <option value="8" class="bg-[#121316]">8 px</option>
+                <option value="12" class="bg-[#121316]">12 px</option>
+                <option value="16" class="bg-[#121316]">16 px</option>
+                <option value="24" class="bg-[#121316]">24 px</option>
+                <option value="32" class="bg-[#121316]">32 px</option>
+                <option value="40" class="bg-[#121316]">40 px</option>
+              </select>
+            </div>
+            <button id="btn-clear-images" type="button" onclick="clearAllImages()" disabled
+              class="px-3 py-1.5 rounded-lg bg-[#121316] hover:bg-[#1F222A] disabled:opacity-40 text-[#9CA3AF] hover:text-white border border-[#2A2D36] text-xs font-medium cursor-pointer transition-colors">
+              Limpiar
+            </button>
+            <button id="btn-download-zip" type="button" onclick="downloadImagesZip()" disabled
+              class="px-3 py-1.5 rounded-lg bg-[#1F222A] hover:bg-[#272B35] disabled:opacity-40 text-white border border-[#00A8CC]/50 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+              <i class="fa-solid fa-file-zipper text-[#00A8CC]"></i>
+              <span>Descargar ZIP (<span id="zip-count-badge">0</span>)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dropzone Imágenes -->
+        <div id="dropzone-images"
+          ondragover="handleZoneDragOver(event, 'dropzone-images')"
+          ondragleave="handleZoneDragLeave(event, 'dropzone-images')"
+          ondrop="handleImagesDrop(event)"
+          class="border border-dashed border-[#2A2D36] hover:border-[#00A8CC]/60 rounded-xl p-5 text-center bg-[#121316]/60 transition-all">
+          <input type="file" id="input-images-files" accept="image/*" multiple class="hidden" onchange="handleImagesInput(event)">
+          <i class="fa-solid fa-cloud-arrow-up text-xl text-[#00A8CC] mb-1.5"></i>
+          <p class="text-xs text-white font-medium">
+            Arrastrá tus imágenes de pedales o fuentes acá (PNG, WEBP, JPG, AVIF)
+          </p>
+          <p class="text-[11px] text-[#9CA3AF] mt-0.5">
+            Se conserva automáticamente el nombre base del archivo cargado con extensión <span class="font-mono text-white">.jpg</span>.
+          </p>
+          <button type="button" onclick="document.getElementById('input-images-files').click()"
+            class="mt-2.5 px-3 py-1.5 rounded-lg bg-[#181A20] hover:bg-[#22252E] text-[#00A8CC] border border-[#2A2D36] text-xs font-medium cursor-pointer transition-colors">
+            <i class="fa-solid fa-folder-open mr-1.5"></i>Seleccionar imágenes
+          </button>
+        </div>
+
+        <!-- Grilla de miniaturas -->
+        <div id="images-preview-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PESTAÑA 2: CATÁLOGO QUIRÚRGICO & AUDITORÍA INTEGRAL (TODO DE UN SAQUE)
+         ===================================================================== -->
+    <section id="panel-catalog" class="hidden space-y-4">
+
+      <!-- Cargadores de archivos -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        <!-- Cargador A: Archivo index -->
+        <div class="bg-[#181A20] border border-[#2A2D36] rounded-xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-semibold text-white flex items-center gap-2">
+                <i class="fa-solid fa-file-code text-[#00A8CC]"></i>
+                <span>1. Archivo Index Base (.txt / .html)</span>
+              </h2>
+              <span id="status-index-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#121316] text-[#9CA3AF] border border-[#2A2D36]">
+                Sin cargar
+              </span>
+            </div>
+
+            <div id="dropzone-index"
+              ondragover="handleZoneDragOver(event, 'dropzone-index')"
+              ondragleave="handleZoneDragLeave(event, 'dropzone-index')"
+              ondrop="handleIndexDrop(event)"
+              class="border border-dashed border-[#2A2D36] hover:border-[#00A8CC]/60 rounded-lg p-4 text-center bg-[#121316]/60 transition-all">
+              <input type="file" id="input-index-file" accept=".txt,.html,.htm" class="hidden" onchange="handleIndexFileSelect(event)">
+              <p class="text-xs text-[#9CA3AF]">
+                Arrastrá tu <span class="font-mono text-white">index_limpio_v###.txt</span> o <span class="font-mono text-white">.html</span> acá
+              </p>
+              <button type="button" onclick="document.getElementById('input-index-file').click()"
+                class="mt-2 px-3 py-1.5 rounded-lg bg-[#181A20] hover:bg-[#22252E] text-white border border-[#2A2D36] text-xs font-medium cursor-pointer transition-colors">
+                <i class="fa-solid fa-folder-open text-[#00A8CC] mr-1.5"></i>Seleccionar index
+              </button>
+            </div>
+          </div>
+
+          <div id="meta-index-footer" class="text-[11px] font-mono text-[#9CA3AF] border-t border-[#2A2D36] pt-2 flex items-center justify-between gap-2">
+            <span class="truncate">Ningún archivo cargado</span>
+            <span id="meta-index-pedals-count" class="text-[#00A8CC] shrink-0"></span>
+          </div>
+        </div>
+
+        <!-- Cargador B: Catálogo Excel (.xlsx) -->
+        <div class="bg-[#181A20] border border-[#2A2D36] rounded-xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-semibold text-white flex items-center gap-2">
+                <i class="fa-solid fa-file-excel text-[#10B981]"></i>
+                <span>2. Catálogo Excel (.xlsx — "Pedales" y "Fuentes")</span>
+              </h2>
+              <span id="status-excel-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#121316] text-[#9CA3AF] border border-[#2A2D36]">
+                Sin cargar
+              </span>
+            </div>
+
+            <div id="dropzone-excel"
+              ondragover="handleZoneDragOver(event, 'dropzone-excel')"
+              ondragleave="handleZoneDragLeave(event, 'dropzone-excel')"
+              ondrop="handleExcelDrop(event)"
+              class="border border-dashed border-[#2A2D36] hover:border-[#10B981]/60 rounded-lg p-4 text-center bg-[#121316]/60 transition-all">
+              <input type="file" id="input-excel-file" accept=".xlsx,.xls" class="hidden" onchange="handleExcelFileSelect(event)">
+              <p class="text-xs text-[#9CA3AF]">
+                Arrastrá tu planilla <span class="font-mono text-white">Catalogo_v#.xlsx</span> acá
+              </p>
+              <button type="button" onclick="document.getElementById('input-excel-file').click()"
+                class="mt-2 px-3 py-1.5 rounded-lg bg-[#181A20] hover:bg-[#22252E] text-white border border-[#2A2D36] text-xs font-medium cursor-pointer transition-colors">
+                <i class="fa-solid fa-upload text-[#10B981] mr-1.5"></i>Seleccionar Excel (.xlsx)
+              </button>
+            </div>
+          </div>
+
+          <div id="meta-excel-footer" class="text-[11px] font-mono text-[#9CA3AF] border-t border-[#2A2D36] pt-2 truncate">
+            Esperando planilla Excel...
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Barra de Ejecución Unificada (Todo de un saque + Pruebas Pre/Post) -->
+      <div class="bg-[#181A20] border border-[#2A2D36] rounded-xl p-4 space-y-4">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-[#2A2D36] pb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i class="fa-solid fa-layer-group text-[#8B5CF6]"></i>
+              <span>Sincronización de Catálogo &amp; Auditoría Técnica</span>
+            </h2>
+            <p class="text-xs text-[#9CA3AF] mt-0.5">
+              Salida: <span id="target-filename-preview" class="font-mono text-white">index_catalogo-opt.txt</span> · <span id="kb-metrics-label" class="font-mono text-[#9CA3AF]">Sin procesar</span>
+            </p>
+          </div>
+
+          <!-- Botonera sutil y compacta -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="runUnifiedAnalysis()"
+              class="px-3 py-1.5 rounded-lg bg-[#1F222A] hover:bg-[#272B35] text-white border border-[#8B5CF6]/50 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+              <i class="fa-solid fa-magnifying-glass-chart text-[#8B5CF6]"></i>
+              <span>1. Analizar</span>
+            </button>
+
+            <button id="btn-apply-all" type="button" onclick="applyAllUnified()" disabled
+              class="px-3 py-1.5 rounded-lg bg-[#1F222A] hover:bg-[#272B35] disabled:opacity-40 disabled:pointer-events-none text-white border border-[#10B981]/50 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+              <i class="fa-solid fa-bolt text-[#10B981]"></i>
+              <span>2. Aplicar todo</span>
+            </button>
+
+            <span class="h-4 w-px bg-[#2A2D36] mx-0.5 hidden sm:inline-block"></span>
+
+            <!-- Pruebas Pre y Post Cambio -->
+            <button id="btn-preview-before" type="button" onclick="openLivePreview('before')" disabled
+              class="px-2.5 py-1.5 rounded-lg bg-[#121316] hover:bg-[#1F222A] disabled:opacity-40 disabled:pointer-events-none text-[#9CA3AF] hover:text-white border border-[#2A2D36] text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+              <i class="fa-solid fa-eye text-[#9CA3AF]"></i>
+              <span>Probar antes</span>
+            </button>
+
+            <button id="btn-preview-after" type="button" onclick="openLivePreview('after')" disabled
+              class="px-2.5 py-1.5 rounded-lg bg-[#121316] hover:bg-[#1F222A] disabled:opacity-40 disabled:pointer-events-none text-white border border-[#00A8CC]/40 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+              <i class="fa-solid fa-play text-[#00A8CC]"></i>
+              <span>Probar después</span>
+            </button>
+
+            <span class="h-4 w-px bg-[#2A2D36] mx-0.5 hidden sm:inline-block"></span>
+
+            <!-- Descargas -->
+            <button id="btn-download-txt" type="button" onclick="downloadOutputFile('txt')" disabled
+              class="px-3 py-1.5 rounded-lg bg-[#1F222A] hover:bg-[#272B35] disabled:opacity-40 disabled:pointer-events-none text-white border border-[#00A8CC]/50 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+              <i class="fa-solid fa-download text-[#00A8CC]"></i>
+              <span>Descargar .txt</span>
+            </button>
+
+            <button id="btn-download-html" type="button" onclick="downloadOutputFile('html')" disabled
+              class="px-2.5 py-1.5 rounded-lg bg-[#121316] hover:bg-[#1F222A] disabled:opacity-40 disabled:pointer-events-none text-[#9CA3AF] hover:text-white border border-[#2A2D36] text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors">
+              <span>.html</span>
+            </button>
+
+            <span class="h-4 w-px bg-[#2A2D36] mx-0.5 hidden sm:inline-block"></span>
+
+            <button id="btn-clear-catalog" type="button" onclick="clearCatalogWorkspace()"
+              class="px-2.5 py-1.5 rounded-lg bg-[#121316] hover:bg-[#1F222A] text-[#9CA3AF] hover:text-white border border-[#2A2D36] text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+              <i class="fa-solid fa-rotate-left text-[#9CA3AF]"></i>
+              <span>Limpiar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Opciones avanzadas plegables (para reglas individuales o modo de columnas) -->
+        <details class="bg-[#121316] border border-[#2A2D36] rounded-lg px-3.5 py-2 text-xs">
+          <summary class="cursor-pointer text-[#9CA3AF] hover:text-white font-medium select-none flex items-center justify-between">
+            <span><i class="fa-solid fa-sliders text-[#8B5CF6] mr-1.5"></i>Opciones de sincronización y reglas de saneamiento incluidas en "Aplicar todo"</span>
+            <span class="text-[11px] font-mono text-[#6B7280]">Desplegar</span>
+          </summary>
+          <div class="pt-3 mt-2 border-t border-[#2A2D36] grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
+            <div class="space-y-1.5">
+              <div class="font-semibold text-white">Modo sobre Pedales existentes en el Index:</div>
+              <label class="flex items-center gap-2 text-[#D1D5DB] cursor-pointer">
+                <input type="radio" name="pedal-sync-mode" value="full" checked class="accent-[#00A8CC]">
+                <span>Completo (Recomendado): sincronizar <strong>todas las columnas A–Q</strong> (textos ES/EN, E/S I &amp; J, mA, manual, imagen y USD)</span>
+              </label>
+              <label class="flex items-center gap-2 text-[#D1D5DB] cursor-pointer">
+                <input type="radio" name="pedal-sync-mode" value="acmn" class="accent-[#00A8CC]">
+                <span>Quirúrgico: solo <strong>Cols A (ID), C (Nombre), H–K (E/S), M (Manual) y N (Imagen)</strong></span>
+              </label>
+            </div>
+            <div class="space-y-1.5">
+              <div class="font-semibold text-white">Saneamiento seguro del Index (sin alterar estética):</div>
+              <label class="flex items-center gap-2 text-[#D1D5DB] cursor-pointer">
+                <input type="checkbox" id="opt-rule-i18n" checked class="accent-[#10B981]">
+                <span>Bloquear traductor automático (<code>notranslate</code>) y sincronizar <code>&lt;html lang&gt;</code></span>
+              </label>
+              <label class="flex items-center gap-2 text-[#D1D5DB] cursor-pointer">
+                <input type="checkbox" id="opt-rule-dedup" checked class="accent-[#10B981]">
+                <span>Limpiar diccionarios redundantes y guardados duplicados en <code>localStorage</code></span>
+              </label>
+              <label class="flex items-center gap-2 text-[#D1D5DB] cursor-pointer">
+                <input type="checkbox" id="opt-rule-dom" checked class="accent-[#10B981]">
+                <span>Sincronizar <strong>ES/EN, E/S (Cols H–K), USD</strong> y <code>o.maxMa</code> en <code>localStorage</code></span>
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Contadores resumidos -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 font-mono text-xs">
+          <div class="bg-[#121316] border border-[#2A2D36] rounded-lg p-2">
+            <div class="text-[10px] text-[#9CA3AF]">Pedales diff</div>
+            <div id="count-acmn" class="font-semibold text-[#00A8CC] text-sm mt-0.5">0</div>
+          </div>
+          <div class="bg-[#121316] border border-[#2A2D36] rounded-lg p-2">
+            <div class="text-[10px] text-[#9CA3AF]">Pedales nuevos</div>
+            <div id="count-new" class="font-semibold text-[#10B981] text-sm mt-0.5">0</div>
+          </div>
+          <div class="bg-[#121316] border border-[#2A2D36] rounded-lg p-2">
+            <div class="text-[10px] text-[#9CA3AF]">Pedales elim.</div>
+            <div id="count-removed" class="font-semibold text-[#F15A24] text-sm mt-0.5">0</div>
+          </div>
+          <div class="bg-[#121316] border border-[#2A2D36] rounded-lg p-2">
+            <div class="text-[10px] text-[#9CA3AF]">Fuentes diff</div>
+            <div id="count-ps-diffs" class="font-semibold text-[#00A8CC] text-sm mt-0.5">0</div>
+          </div>
+          <div class="bg-[#121316] border border-[#2A2D36] rounded-lg p-2">
+            <div class="text-[10px] text-[#9CA3AF]">Fuentes nuevas</div>
+            <div id="count-ps-new" class="font-semibold text-[#10B981] text-sm mt-0.5">0</div>
+          </div>
+          <div class="bg-[#121316] border border-[#2A2D36] rounded-lg p-2">
+            <div class="text-[10px] text-[#9CA3AF]">Fuentes elim.</div>
+            <div id="count-ps-removed" class="font-semibold text-[#F15A24] text-sm mt-0.5">0</div>
+          </div>
+          <div class="bg-[#121316] border border-[#2A2D36] rounded-lg p-2">
+            <div class="text-[10px] text-[#9CA3AF]">Auditoría JS/DOM</div>
+            <div id="count-audit-code" class="font-semibold text-[#EAB308] text-sm mt-0.5">0</div>
+          </div>
+          <div class="bg-[#121316] border border-[#2A2D36] rounded-lg p-2">
+            <div class="text-[10px] text-[#9CA3AF]">E/S H–K diff</div>
+            <div id="count-audit-io" class="font-semibold text-[#8B5CF6] text-sm mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- Panel unificado de resultados (Pre-vuelo + Diff de Catálogo) -->
+        <div id="preanalysis-output-box" class="bg-[#121316] border border-[#2A2D36] rounded-xl p-4 text-xs font-mono text-[#9CA3AF]">
+          Cargá tu <span class="text-white">index</span> y tu planilla <span class="text-white">.xlsx</span> arriba, luego hacé clic en <span class="text-white font-semibold">1. Analizar</span>.
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL DEL ESTUDIO UNIFICADO
+    // =========================================================================
+    let processedImages = [];
+
+    let indexRawText = '';
+    let indexOriginalBaseName = 'index';
+    let excelPedalsList = [];
+    let excelPowerSuppliesList = [];
+    let excelFileName = '';
+
+    let analysisState = {
+      hasRun: false,
+      // Pedales
+      acmnDiffs: [],
+      ioDiffs: [],
+      newPedals: [],
+      removedPedals: [],
+      idWarnings: [],
+      insertNewChoice: null,
+      selectedNewIds: new Set(),
+      // Fuentes
+      psDiffs: [],
+      newPowerSupplies: [],
+      removedPowerSupplies: [],
+      psIdWarnings: [],
+      insertNewPsChoice: null,
+      selectedNewPsIds: new Set(),
+      // Auditoría técnica Pre-Vuelo
+      codeFindings: []
+    };
+
+    let finalPatchedIndexText = '';
+    let currentModalPreviewMode = 'before';
+
+    // =========================================================================
+    // NAVEGACIÓN Y UTILIDADES UI
+    // =========================================================================
+    function switchToolTab(tab) {
+      const pImg = document.getElementById('panel-images');
+      const pCat = document.getElementById('panel-catalog');
+      const bImg = document.getElementById('nav-tab-images');
+      const bCat = document.getElementById('nav-tab-catalog');
+
+      const activeCls = 'px-3 py-1.5 rounded-md text-xs font-medium bg-[#1F222A] text-white border border-[#343846] transition-all cursor-pointer';
+      const inactiveCls = 'px-3 py-1.5 rounded-md text-xs font-medium text-[#9CA3AF] hover:text-white border border-transparent transition-all cursor-pointer';
+
+      if (tab === 'images') {
+        pImg.classList.remove('hidden');
+        pCat.classList.add('hidden');
+        bImg.className = activeCls;
+        bCat.className = inactiveCls;
+      } else {
+        pCat.classList.remove('hidden');
+        pImg.classList.add('hidden');
+        bCat.className = activeCls;
+        bImg.className = inactiveCls;
+      }
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toast-box');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-text');
+      if (!box || !text) return;
+      text.textContent = msg;
+      box.className = `fixed bottom-4 right-4 z-50 max-w-md bg-[#181A20] border ${
+        isError ? 'border-[#F15A24]/60 text-[#F15A24]' : 'border-[#2A2D36] text-white'
+      } px-3.5 py-2.5 rounded-lg shadow-xl text-xs font-mono flex items-center gap-2`;
+      icon.className = isError
+        ? 'fa-solid fa-triangle-exclamation text-[#F15A24] shrink-0'
+        : 'fa-solid fa-circle-check text-[#00A8CC] shrink-0';
+      box.classList.remove('hidden');
+      clearTimeout(window.__studioToastTimer);
+      window.__studioToastTimer = setTimeout(() => box.classList.add('hidden'), 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function handleZoneDragOver(e, zoneId) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById(zoneId)?.classList.add('dropzone-active');
+    }
+
+    function handleZoneDragLeave(e, zoneId) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById(zoneId)?.classList.remove('dropzone-active');
+    }
+
+    function slugifyFilename(raw) {
+      return String(raw || 'pedal')
+        .replace(/\.[^/.]+$/, '')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'pedal';
+    }
+
+    // =========================================================================
+    // PESTAÑA 1: CONVERSOR A 400x400 JPG (100% CALIDAD, DEFAULT 0px MARGEN)
+    // =========================================================================
+    function handleImagesDrop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('dropzone-images')?.classList.remove('dropzone-active');
+      const files = Array.from(e.dataTransfer?.files || []).filter(f => f.type.startsWith('image/'));
+      if (files.length) addImageFiles(files);
+    }
+
+    function handleImagesInput(e) {
+      const files = Array.from(e.target?.files || []).filter(f => f.type.startsWith('image/'));
+      if (files.length) addImageFiles(files);
+      e.target.value = '';
+    }
+
+    async function addImageFiles(files) {
+      const padding = Number(document.getElementById('jpg-padding-select')?.value ?? 0);
+
+      for (const file of files) {
+        try {
+          const item = await convertSingleImageTo400Jpg(file, 1.0, padding);
+          processedImages.push(item);
+        } catch (err) {
+          showToast(`No se pudo procesar ${file.name}`, true);
+        }
+      }
+      renderImagesGrid();
+      showToast(`${files.length} imagen(es) convertidas a 400×400 JPG.`);
+    }
+
+    function convertSingleImageTo400Jpg(file, quality = 1.0, padding = 0) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Error de lectura'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Imagen inválida'));
+          img.onload = () => {
+            const SIZE = 400;
+            const canvas = document.createElement('canvas');
+            canvas.width = SIZE;
+            canvas.height = SIZE;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, SIZE, SIZE);
+
+            const maxInner = Math.max(40, SIZE - padding * 2);
+            const scale = Math.min(maxInner / img.naturalWidth, maxInner / img.naturalHeight);
+            const drawW = Math.round(img.naturalWidth * scale);
+            const drawH = Math.round(img.naturalHeight * scale);
+            const offsetX = Math.round((SIZE - drawW) / 2);
+            const offsetY = Math.round((SIZE - drawH) / 2);
+
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            canvas.toBlob((blob) => {
+              if (!blob) {
+                reject(new Error('Error generando JPG'));
+                return;
+              }
+              resolve({
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                fileRef: file,
+                originalName: file.name,
+                outputName: slugifyFilename(file.name),
+                origDims: `${img.naturalWidth}×${img.naturalHeight}`,
+                blob,
+                dataUrl,
+                sizeBytes: blob.size
+              });
+            }, 'image/jpeg', quality);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function reprocessAllImages() {
+      if (!processedImages.length) return;
+      const padding = Number(document.getElementById('jpg-padding-select')?.value ?? 0);
+
+      const updated = [];
+      for (const item of processedImages) {
+        const next = await convertSingleImageTo400Jpg(item.fileRef, 1.0, padding);
+        next.id = item.id;
+        next.outputName = item.outputName;
+        updated.push(next);
+      }
+      processedImages = updated;
+      renderImagesGrid();
+    }
+
+    function updateImageOutputName(id, newVal) {
+      const target = processedImages.find(x => x.id === id);
+      if (!target) return;
+      target.outputName = slugifyFilename(newVal);
+    }
+
+    function removeSingleImage(id) {
+      processedImages = processedImages.filter(x => x.id !== id);
+      renderImagesGrid();
+    }
+
+    function clearAllImages() {
+      processedImages = [];
+      renderImagesGrid();
+    }
+
+    function downloadSingleImage(id) {
+      const item = processedImages.find(x => x.id === id);
+      if (!item) return;
+      const url = URL.createObjectURL(item.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${item.outputName || 'pedal'}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function downloadImagesZip() {
+      if (!processedImages.length) return;
+      if (typeof JSZip === 'undefined') {
+        showToast('Librería JSZip no disponible.', true);
+        return;
+      }
+      const zip = new JSZip();
+      const usedNames = new Map();
+
+      processedImages.forEach(item => {
+        let base = slugifyFilename(item.outputName || item.originalName);
+        const count = usedNames.get(base) || 0;
+        usedNames.set(base, count + 1);
+        const finalName = count === 0 ? `${base}.jpg` : `${base}-${count + 1}.jpg`;
+        zip.file(finalName, item.blob);
+      });
+
+      const content = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(content);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pedales_400x400_jpg_${Date.now()}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`ZIP descargado con ${processedImages.length} imágenes 400×400 JPG.`);
+    }
+
+    function renderImagesGrid() {
+      const grid = document.getElementById('images-preview-grid');
+      const btnZip = document.getElementById('btn-download-zip');
+      const btnClear = document.getElementById('btn-clear-images');
+      const badge = document.getElementById('zip-count-badge');
+
+      if (badge) badge.textContent = String(processedImages.length);
+      if (btnZip) btnZip.disabled = processedImages.length === 0;
+      if (btnClear) btnClear.disabled = processedImages.length === 0;
+
+      if (!grid) return;
+      if (processedImages.length === 0) {
+        grid.innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = processedImages.map(item => `
+        <div class="bg-[#121316] border border-[#2A2D36] rounded-lg p-2.5 flex flex-col justify-between space-y-2">
+          <div class="relative bg-white rounded-md overflow-hidden aspect-square flex items-center justify-center border border-[#2A2D36]">
+            <img src="${item.dataUrl}" alt="${escapeHtml(item.outputName)}" class="w-full h-full object-contain">
+            <button type="button" onclick="removeSingleImage('${item.id}')" title="Quitar"
+              class="absolute top-1.5 right-1.5 w-6 h-6 rounded bg-[#121316]/85 hover:bg-[#F15A24] text-white text-xs flex items-center justify-center cursor-pointer">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] font-mono text-[#9CA3AF]">
+              <span>${item.origDims} → <strong class="text-[#10B981]">400×400</strong></span>
+              <span>${(item.sizeBytes / 1024).toFixed(1)} KB</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <input type="text" value="${escapeHtml(item.outputName)}" onchange="updateImageOutputName('${item.id}', this.value)"
+                class="w-full bg-[#181A20] text-white border border-[#2A2D36] focus:border-[#00A8CC] rounded px-2 py-1 text-[11px] font-mono focus:outline-none">
+              <span class="text-[11px] font-mono text-[#9CA3AF] shrink-0">.jpg</span>
+            </div>
+            <button type="button" onclick="downloadSingleImage('${item.id}')"
+              class="w-full py-1 rounded bg-[#181A20] hover:bg-[#22252E] text-[#00A8CC] border border-[#2A2D36] text-[11px] font-medium cursor-pointer transition-colors">
+              <i class="fa-solid fa-download mr-1"></i>Descargar JPG
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // PESTAÑA 2: CARGA DE INDEX + EXCEL (.XLSX)
+    // =========================================================================
+    function handleIndexDrop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('dropzone-index')?.classList.remove('dropzone-active');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) loadIndexFile(file);
+    }
+
+    function handleIndexFileSelect(e) {
+      const file = e.target?.files?.[0];
+      if (file) loadIndexFile(file);
+      e.target.value = '';
+    }
+
+    function loadIndexFile(file) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        indexRawText = String(ev.target?.result || '');
+        indexOriginalBaseName = file.name.replace(/\.(txt|html|htm)$/i, '') || 'index';
+        finalPatchedIndexText = '';
+        resetAnalysisState();
+
+        const existingPedals = parseArrayConstantFromIndex(indexRawText, 'DEFAULT_PEDALS_FALLBACK', parseSinglePedalObjectMeta);
+        const existingPs = parseArrayConstantFromIndex(indexRawText, 'DEFAULT_POWER_SUPPLIES_FALLBACK', parseSinglePowerSupplyObjectMeta);
+
+        document.getElementById('status-index-badge').textContent = file.name;
+        document.getElementById('status-index-badge').className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30';
+        document.getElementById('meta-index-footer').firstElementChild.textContent = `${file.name} (${(indexRawText.length / 1024).toFixed(1)} KB)`;
+
+        const pedLabel = existingPedals ? `${existingPedals.items.length} pedales` : 'sin pedales';
+        const psLabel = existingPs ? `${existingPs.items.length} fuentes` : 'sin fuentes';
+        document.getElementById('meta-index-pedals-count').textContent = `${pedLabel} · ${psLabel}`;
+
+        document.getElementById('target-filename-preview').textContent = `${indexOriginalBaseName}_catalogo-opt.txt`;
+        document.getElementById('kb-metrics-label').textContent = `Base: ${(indexRawText.length / 1024).toFixed(1)} KB (${indexRawText.split('\n').length} líneas)`;
+
+        document.getElementById('btn-preview-before').disabled = false;
+        document.getElementById('btn-preview-after').disabled = true;
+        document.getElementById('btn-download-txt').disabled = true;
+        document.getElementById('btn-download-html').disabled = true;
+
+        showToast(`Index "${file.name}" cargado (${pedLabel}, ${psLabel}).`);
+      };
+      reader.readAsText(file);
+    }
+
+    function handleExcelDrop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('dropzone-excel')?.classList.remove('dropzone-active');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) loadExcelCatalogFile(file);
+    }
+
+    function handleExcelFileSelect(e) {
+      const file = e.target?.files?.[0];
+      if (file) loadExcelCatalogFile(file);
+      e.target.value = '';
+    }
+
+    function loadExcelCatalogFile(file) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          if (typeof XLSX === 'undefined') {
+            showToast('Librería SheetJS no disponible.', true);
+            return;
+          }
+          const data = new Uint8Array(ev.target?.result);
+          const wb = XLSX.read(data, { type: 'array' });
+
+          const pedalsSheetName = wb.SheetNames.find(n => n.trim().toLowerCase() === 'pedales')
+            || wb.SheetNames.find(n => /pedal/i.test(n));
+
+          if (!pedalsSheetName) {
+            showToast('No se encontró la pestaña "Pedales" en el Excel.', true);
+            return;
+          }
+
+          const wsPed = wb.Sheets[pedalsSheetName];
+          const matrixPed = XLSX.utils.sheet_to_json(wsPed, { header: 1, defval: '' });
+          const parsedPedals = [];
+
+          for (let r = 1; r < matrixPed.length; r++) {
+            const row = matrixPed[r] || [];
+            const colA_id = String(row[0] ?? '').trim();
+            if (!colA_id) continue;
+
+            const colB_brand = String(row[1] ?? '').trim();
+            const colC_name = String(row[2] ?? '').trim();
+            const colD_catEs = String(row[3] ?? '').trim();
+            const colE_catEn = String(row[4] ?? '').trim();
+            const colF_maBase = Number(row[5]) || 0;
+            const colG_maSafety = Number(row[6]) || Number((colF_maBase * 1.3).toFixed(1));
+            const colH_io = String(row[7] ?? '').trim();
+            const colI_inCfg = String(row[8] ?? '').trim();
+            const colJ_outCfg = String(row[9] ?? '').trim();
+            const colK_stereoRaw = String(row[10] ?? '').trim().toLowerCase();
+            const isStereo = ['true', 'sí', 'si', 'yes', '1'].includes(colK_stereoRaw);
+            const colL_volt = String(row[11] ?? '9V DC').trim();
+            const colM_manualRaw = String(row[12] ?? '').trim();
+            const manualUrl = (colM_manualRaw && colM_manualRaw.toLowerCase() !== 'sin manual' && colM_manualRaw.startsWith('http'))
+              ? colM_manualRaw
+              : null;
+            const colN_imageRaw = String(row[13] ?? '').trim();
+            const colO_descEs = String(row[14] ?? '').trim();
+            const colP_descEn = String(row[15] ?? '').trim();
+            const colQ_priceUsd = Number(row[16]) || 0;
+
+            parsedPedals.push({
+              rowIndex: r + 1,
+              id: colA_id,
+              brand: colB_brand,
+              name: colC_name,
+              category: colD_catEs,
+              categoryEn: colE_catEn,
+              maDraw: colF_maBase,
+              maSafety: colG_maSafety,
+              io: colH_io || (isStereo ? 'Stereo I/O' : 'Mono I/O'),
+              inputConfig: colI_inCfg || 'MONO_TS',
+              outputConfig: colJ_outCfg || 'MONO_TS',
+              isStereo,
+              voltage: colL_volt,
+              manualUrl,
+              imageUrl: colN_imageRaw,
+              description: colO_descEs,
+              descriptionEn: colP_descEn,
+              priceUsd: colQ_priceUsd
+            });
+          }
+
+          const fuentesSheetName = wb.SheetNames.find(n => n.trim().toLowerCase() === 'fuentes')
+            || wb.SheetNames.find(n => /fuente|power/i.test(n));
+
+          const parsedFuentes = [];
+          if (fuentesSheetName) {
+            const wsFue = wb.Sheets[fuentesSheetName];
+            const matrixFue = XLSX.utils.sheet_to_json(wsFue, { header: 1, defval: '' });
+
+            for (let r = 1; r < matrixFue.length; r++) {
+              const row = matrixFue[r] || [];
+              const colA_id = String(row[0] ?? '').trim();
+              if (!colA_id) continue;
+
+              const colB_brand = String(row[1] ?? '').trim();
+              const colC_model = String(row[2] ?? '').trim();
+              const colD_outletsCount = Math.max(1, parseInt(row[3], 10) || 1);
+              const colE_totalCapacityMa = Number(row[4]) || 0;
+              const colF_specOutEs = String(row[5] ?? '').trim();
+              const colG_specOutEn = String(row[6] ?? '').trim();
+              const colH_manualRaw = String(row[7] ?? '').trim();
+              const manualUrl = (colH_manualRaw && colH_manualRaw.toLowerCase() !== 'sin manual' && colH_manualRaw.startsWith('http'))
+                ? colH_manualRaw
+                : null;
+              const colI_imageRaw = String(row[8] ?? '').trim();
+              const colJ_detailsEs = String(row[9] ?? '').trim();
+              const colK_detailsEn = String(row[10] ?? '').trim();
+              const colL_priceUsd = Number(row[11]) || 0;
+
+              const derivedOutlets = derivePerOutletSpecs(colD_outletsCount, colE_totalCapacityMa, colF_specOutEs);
+
+              parsedFuentes.push({
+                rowIndex: r + 1,
+                id: colA_id,
+                brand: colB_brand,
+                model: colC_model,
+                outletsCount: colD_outletsCount,
+                totalCapacityMa: colE_totalCapacityMa,
+                specOut: colF_specOutEs,
+                specOutEn: colG_specOutEn || colF_specOutEs,
+                manualUrl,
+                imageUrl: colI_imageRaw,
+                details: colJ_detailsEs,
+                detailsEn: colK_detailsEn || colJ_detailsEs,
+                priceUsd: colL_priceUsd,
+                derivedOutlets
+              });
+            }
+          }
+
+          excelFileName = file.name;
+          excelPedalsList = parsedPedals;
+          excelPowerSuppliesList = parsedFuentes;
+          finalPatchedIndexText = '';
+          resetAnalysisState();
+
+          document.getElementById('status-excel-badge').textContent = file.name;
+          document.getElementById('status-excel-badge').className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30';
+          document.getElementById('meta-excel-footer').textContent =
+            `Pedales ("${pedalsSheetName}"): ${excelPedalsList.length} (A–Q) · Fuentes (${fuentesSheetName ? `"${fuentesSheetName}"` : 'no hallada'}): ${excelPowerSuppliesList.length} (A–L)`;
+          showToast(`Excel "${file.name}" cargado (${excelPedalsList.length} pedales, ${excelPowerSuppliesList.length} fuentes).`);
+        } catch (err) {
+          showToast('Error al leer Excel: ' + (err?.message || err), true);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function resetAnalysisState() {
+      analysisState = {
+        hasRun: false,
+        acmnDiffs: [],
+        ioDiffs: [],
+        newPedals: [],
+        removedPedals: [],
+        idWarnings: [],
+        insertNewChoice: null,
+        selectedNewIds: new Set(),
+        psDiffs: [],
+        newPowerSupplies: [],
+        removedPowerSupplies: [],
+        psIdWarnings: [],
+        insertNewPsChoice: null,
+        selectedNewPsIds: new Set(),
+        codeFindings: []
+      };
+      ['count-acmn', 'count-new', 'count-removed', 'count-ps-diffs', 'count-ps-new', 'count-ps-removed', 'count-audit-code', 'count-audit-io']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '0'; });
+      document.getElementById('btn-apply-all').disabled = true;
+    }
+
+    function clearCatalogWorkspace() {
+      indexRawText = '';
+      indexOriginalBaseName = 'index';
+      excelPedalsList = [];
+      excelPowerSuppliesList = [];
+      excelFileName = '';
+      finalPatchedIndexText = '';
+
+      const idxInput = document.getElementById('input-index-file');
+      const xlsInput = document.getElementById('input-excel-file');
+      if (idxInput) idxInput.value = '';
+      if (xlsInput) xlsInput.value = '';
+
+      const idxBadge = document.getElementById('status-index-badge');
+      if (idxBadge) {
+        idxBadge.textContent = 'Sin cargar';
+        idxBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-[#121316] text-[#9CA3AF] border border-[#2A2D36]';
+      }
+      const idxFooter = document.getElementById('meta-index-footer');
+      if (idxFooter?.firstElementChild) idxFooter.firstElementChild.textContent = 'Ningún archivo cargado';
+      const idxCount = document.getElementById('meta-index-pedals-count');
+      if (idxCount) idxCount.textContent = '';
+
+      const xlsBadge = document.getElementById('status-excel-badge');
+      if (xlsBadge) {
+        xlsBadge.textContent = 'Sin cargar';
+        xlsBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-[#121316] text-[#9CA3AF] border border-[#2A2D36]';
+      }
+      const xlsFooter = document.getElementById('meta-excel-footer');
+      if (xlsFooter) xlsFooter.textContent = 'Esperando planilla Excel...';
+
+      const targetPreview = document.getElementById('target-filename-preview');
+      if (targetPreview) targetPreview.textContent = 'index_catalogo-opt.txt';
+      const kbLabel = document.getElementById('kb-metrics-label');
+      if (kbLabel) kbLabel.textContent = 'Sin procesar';
+
+      document.getElementById('btn-preview-before').disabled = true;
+      document.getElementById('btn-preview-after').disabled = true;
+      document.getElementById('btn-download-txt').disabled = true;
+      document.getElementById('btn-download-html').disabled = true;
+
+      resetAnalysisState();
+
+      const box = document.getElementById('preanalysis-output-box');
+      if (box) {
+        box.innerHTML = 'Cargá tu <span class="text-white">index</span> y tu planilla <span class="text-white">.xlsx</span> arriba, luego hacé clic en <span class="text-white font-semibold">1. Analizar</span>.';
+      }
+
+      showToast('Pestaña 2 limpiada.');
+    }
+
+    // =========================================================================
+    // PARSERS DE CATÁLOGO EN INDEX
+    // =========================================================================
+    function parseArrayConstantFromIndex(code, constName, itemParserFn) {
+      const declRegex = new RegExp(`((?:const|let|var)\\s+${constName}\\s*=\\s*\\[)`);
+      const declMatch = code.match(declRegex);
+      if (!declMatch) return null;
+
+      const arrayOpenIdx = declMatch.index + declMatch[1].length;
+      let depth = 1;
+      let inStr = false;
+      let strChar = '';
+      let escape = false;
+      let arrayCloseIdx = -1;
+
+      for (let i = arrayOpenIdx; i < code.length; i++) {
+        const ch = code[i];
+        if (escape) { escape = false; continue; }
+        if (ch === '\\') { escape = true; continue; }
+        if (inStr) {
+          if (ch === strChar) inStr = false;
+          continue;
+        }
+        if (ch === '"' || ch === "'" || ch === '`') {
+          inStr = true;
+          strChar = ch;
+          continue;
+        }
+        if (ch === '[') depth++;
+        else if (ch === ']') {
+          depth--;
+          if (depth === 0) {
+            arrayCloseIdx = i;
+            break;
+          }
+        }
+      }
+
+      if (arrayCloseIdx === -1) return null;
+
+      const innerArrayText = code.slice(arrayOpenIdx, arrayCloseIdx);
+      const items = [];
+      let objDepth = 0;
+      let objStart = -1;
+      inStr = false;
+      escape = false;
+
+      for (let i = 0; i < innerArrayText.length; i++) {
+        const ch = innerArrayText[i];
+        if (escape) { escape = false; continue; }
+        if (ch === '\\') { escape = true; continue; }
+        if (inStr) {
+          if (ch === strChar) inStr = false;
+          continue;
+        }
+        if (ch === '"' || ch === "'" || ch === '`') {
+          inStr = true;
+          strChar = ch;
+          continue;
+        }
+        if (ch === '{') {
+          if (objDepth === 0) objStart = i;
+          objDepth++;
+        } else if (ch === '}') {
+          objDepth--;
+          if (objDepth === 0 && objStart !== -1) {
+            const rawObj = innerArrayText.slice(objStart, i + 1);
+            items.push(itemParserFn(rawObj));
+            objStart = -1;
+          }
+        }
+      }
+
+      return { arrayOpenIdx, arrayCloseIdx, items };
+    }
+
+    function extractPropString(rawObj, key) {
+      const rx = new RegExp(`["']?${key}["']?\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`);
+      const m = rawObj.match(rx);
+      if (!m) {
+        const rxSingle = new RegExp(`["']?${key}["']?\\s*:\\s*'((?:[^'\\\\]|\\\\.)*)'`);
+        const ms = rawObj.match(rxSingle);
+        if (!ms) return '';
+        return ms[1];
+      }
+      try { return JSON.parse(`"${m[1]}"`); } catch (_) { return m[1]; }
+    }
+
+    function extractPropNullableString(rawObj, key) {
+      const nullRx = new RegExp(`["']?${key}["']?\\s*:\\s*null\\b`);
+      if (nullRx.test(rawObj)) return null;
+      const val = extractPropString(rawObj, key);
+      return val || null;
+    }
+
+    function extractPropNumber(rawObj, key) {
+      const rx = new RegExp(`["']?${key}["']?\\s*:\\s*(-?\\d+(?:\\.\\d+)?)`);
+      const m = rawObj.match(rx);
+      return m ? Number(m[1]) : null;
+    }
+
+    function extractPropBool(rawObj, key) {
+      const rx = new RegExp(`["']?${key}["']?\\s*:\\s*(true|false)\\b`);
+      const m = rawObj.match(rx);
+      return m ? m[1] === 'true' : null;
+    }
+
+    function parseSinglePedalObjectMeta(rawObj) {
+      return {
+        id: extractPropString(rawObj, 'id'),
+        brand: extractPropString(rawObj, 'brand'),
+        name: extractPropString(rawObj, 'name'),
+        category: extractPropString(rawObj, 'category'),
+        categoryEn: extractPropString(rawObj, 'categoryEn'),
+        maDraw: extractPropNumber(rawObj, 'maDraw') ?? extractPropNumber(rawObj, 'maBase'),
+        maSafety: extractPropNumber(rawObj, 'maSafety') ?? extractPropNumber(rawObj, 'maWithMargin'),
+        io: extractPropString(rawObj, 'io'),
+        inputConfig: extractPropString(rawObj, 'inputConfig'),
+        outputConfig: extractPropString(rawObj, 'outputConfig'),
+        isStereo: extractPropBool(rawObj, 'isStereo'),
+        manualUrl: extractPropNullableString(rawObj, 'manualUrl'),
+        imageUrl: extractPropString(rawObj, 'imageUrl'),
+        description: extractPropString(rawObj, 'description'),
+        descriptionEn: extractPropString(rawObj, 'descriptionEn'),
+        priceUsd: extractPropNumber(rawObj, 'priceUsd'),
+        rawObj
+      };
+    }
+
+    function parseSinglePowerSupplyObjectMeta(rawObj) {
+      const outletsMaxMa = [];
+      const outletsMatch = rawObj.match(/["']?outlets["']?\s*:\s*\[([\s\S]*?)\]/);
+      if (outletsMatch) {
+        const maxMaMatches = [...outletsMatch[1].matchAll(/["']?maxMa["']?\s*:\s*(\d+)/g)];
+        maxMaMatches.forEach(m => outletsMaxMa.push(Number(m[1])));
+      }
+
+      return {
+        id: extractPropString(rawObj, 'id'),
+        brand: extractPropString(rawObj, 'brand'),
+        model: extractPropString(rawObj, 'model') || extractPropString(rawObj, 'name'),
+        totalCapacityMa: extractPropNumber(rawObj, 'totalCapacityMa') ?? extractPropNumber(rawObj, 'totalMaxMa'),
+        specOut: extractPropString(rawObj, 'specOut'),
+        specOutEn: extractPropString(rawObj, 'specOutEn'),
+        manualUrl: extractPropNullableString(rawObj, 'manualUrl'),
+        imageUrl: extractPropString(rawObj, 'imageUrl'),
+        details: extractPropString(rawObj, 'details'),
+        detailsEn: extractPropString(rawObj, 'detailsEn'),
+        priceUsd: extractPropNumber(rawObj, 'priceUsd'),
+        outletsMaxMa,
+        rawObj
+      };
+    }
+
+    function derivePerOutletSpecs(outletsCount, totalCapacityMa, specOut) {
+      const text = String(specOut || '');
+      const parsedOutlets = [];
+
+      const groupRegex = /(\d+)\s*x\s*([^@+,;()]+?)@\s*(\d+)\s*mA/gi;
+      let match;
+      while ((match = groupRegex.exec(text)) !== null) {
+        const count = parseInt(match[1], 10);
+        const voltDesc = match[2].trim();
+        const ma = parseInt(match[3], 10);
+        const voltages = extractVoltagesFromLabel(voltDesc);
+        for (let k = 0; k < count; k++) {
+          parsedOutlets.push({ maxMa: ma, voltages });
+        }
+      }
+
+      if (parsedOutlets.length === 0) {
+        const uniformMaMatch = text.match(/@\s*(\d+)\s*mA/i);
+        if (uniformMaMatch) {
+          const ma = parseInt(uniformMaMatch[1], 10);
+          const voltages = extractVoltagesFromLabel(text);
+          for (let k = 0; k < outletsCount; k++) {
+            parsedOutlets.push({ maxMa: ma, voltages });
+          }
+        }
+      }
+
+      if (parsedOutlets.length > 0 && parsedOutlets.length < outletsCount) {
+        const remaining = outletsCount - parsedOutlets.length;
+        const usedMa = parsedOutlets.reduce((acc, o) => acc + o.maxMa, 0);
+        const remMa = totalCapacityMa > usedMa ? Math.round((totalCapacityMa - usedMa) / remaining) : 100;
+        for (let k = 0; k < remaining; k++) {
+          parsedOutlets.push({ maxMa: Math.max(50, remMa), voltages: ['9V'] });
+        }
+      }
+
+      if (parsedOutlets.length === 0) {
+        const perMa = totalCapacityMa > 0 ? Math.round(totalCapacityMa / Math.max(1, outletsCount)) : 500;
+        for (let k = 0; k < outletsCount; k++) {
+          parsedOutlets.push({ maxMa: perMa, voltages: ['9V'] });
+        }
+      }
+
+      return parsedOutlets.slice(0, outletsCount).map((item, idx) => ({
+        id: `out-${idx + 1}`,
+        label: `Out ${idx + 1}`,
+        maxMa: item.maxMa,
+        voltages: item.voltages
+      }));
+    }
+
+    function extractVoltagesFromLabel(label) {
+      const found = [];
+      const matches = [...String(label || '').matchAll(/(\d+\s*V(?:AC)?)/gi)];
+      matches.forEach(m => {
+        const clean = m[1].replace(/\s+/g, '').toUpperCase();
+        if (!found.includes(clean)) found.push(clean);
+      });
+      return found.length > 0 ? found : ['9V'];
+    }
+
+    function formatOutletsMaSummary(maList) {
+      if (!Array.isArray(maList) || maList.length === 0) return '(sin detalle)';
+      const counts = new Map();
+      maList.forEach(ma => counts.set(ma, (counts.get(ma) || 0) + 1));
+      return Array.from(counts.entries())
+        .map(([ma, qty]) => `${qty}×${ma}mA`)
+        .join(' + ');
+    }
+
+    function resolveNormalizedImagePath(item, fallbackFolder) {
+      const rawN = String(item.imageUrl || '').trim();
+      const expectedFile = `${item.id}.jpg`;
+
+      if (!rawN) {
+        return { finalPath: `${fallbackFolder}${expectedFile}`, mismatchNote: null };
+      }
+      const lastSlash = rawN.lastIndexOf('/');
+      const folder = lastSlash !== -1 ? rawN.slice(0, lastSlash + 1) : fallbackFolder;
+      const filePart = lastSlash !== -1 ? rawN.slice(lastSlash + 1) : rawN;
+
+      if (filePart !== expectedFile) {
+        return {
+          finalPath: `${folder}${expectedFile}`,
+          mismatchNote: `Ruta decía "${rawN}" → ajustado a "${folder}${expectedFile}"`
+        };
+      }
+      return { finalPath: rawN, mismatchNote: null };
+    }
+
+    // =========================================================================
+    // AUDITORÍA TÉCNICA PRE-VUELO (CÓDIGO JS, DOM, IDIOMA, LOCALSTORAGE)
+    // =========================================================================
+    function runCodePreflightAudit(code) {
+      const findings = [];
+
+      // 1. Sintaxis JS de bloques <script>
+      const scriptBlocks = [...code.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+      scriptBlocks.forEach((m, idx) => {
+        const src = m[1].trim();
+        if (!src) return;
+        try {
+          new Function(src);
+        } catch (err) {
+          findings.push({
+            severity: 'critical',
+            title: `Error de sintaxis en <script> #${idx + 1}`,
+            detail: err.message
+          });
+        }
+      });
+
+      // 2. Meta notranslate y sincronización lang
+      if (!/name=["']google["']\s+content=["']notranslate["']/i.test(code)) {
+        findings.push({
+          severity: 'warn',
+          title: 'Falta <meta name="google" content="notranslate">',
+          detail: 'Chrome puede traducir automáticamente nombres técnicos y marcas al alternar idiomas.'
+        });
+      }
+
+      // 3. Diccionarios paralelos redundantes
+      const parallelDicts = ['PEDAL_DESC_EN', 'PEDAL_CAT_EN', 'POWER_SUPPLY_EN'].filter(d =>
+        new RegExp(`(?:const|let|var)\\s+${d}\\s*=`).test(code)
+      );
+      if (parallelDicts.length > 0) {
+        findings.push({
+          severity: 'info',
+          title: `Diccionarios paralelos redundantes (${parallelDicts.join(', ')})`,
+          detail: 'Se pueden depurar si el catálogo principal ya contiene los campos ES/EN.'
+        });
+      }
+
+      // 4. Llamadas consecutivas duplicadas a saveStateToLocalStorage()
+      const dupSaves = (code.match(/saveStateToLocalStorage\(\)\s*;\s*\n\s*saveStateToLocalStorage\(\)\s*;/g) || []).length;
+      if (dupSaves > 0) {
+        findings.push({
+          severity: 'info',
+          title: `${dupSaves} llamada(s) consecutiva(s) duplicada(s) a saveStateToLocalStorage()`,
+          detail: 'Se limpiarán automáticamente al aplicar.'
+        });
+      }
+
+      // 5. Referencias DOM legacy inexistentes sin protección
+      const htmlOnly = code.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+      const existingDomIds = new Set([...htmlOnly.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]));
+      const legacyIds = ['stat-rig-total-val', 'fin-summary-total', 'cem-notes', 'effects-catalog-grid', 'utility-catalog-grid', 'mw-catalog-grid', 'mw-counter', 'add-power-to-chain-modal'];
+      const unguardedMissing = [];
+      legacyIds.forEach(id => {
+        if (!existingDomIds.has(id)) {
+          const rx = new RegExp(`(?<!\\()document\\.getElementById\\(['"]${id}['"]\\)(?!\\s*\\|\\|\\s*null)`);
+          if (rx.test(code)) unguardedMissing.push(`#${id}`);
+        }
+      });
+      if (unguardedMissing.length > 0) {
+        findings.push({
+          severity: 'warn',
+          title: `${unguardedMissing.length} referencia(s) DOM legacy sin blindar`,
+          detail: unguardedMissing.join(', ')
+        });
+      }
+
+      // 6. Sincronización de o.maxMa en syncSavedItemsWithMasterCatalog
+      if (/function\s+syncSavedItemsWithMasterCatalog/.test(code) && !/o\.maxMa\s*=\s*masterOut\.maxMa/.test(code)) {
+        findings.push({
+          severity: 'warn',
+          title: 'syncSavedItemsWithMasterCatalog() no actualiza o.maxMa en localStorage',
+          detail: 'Las fuentes ya guardadas en el navegador conservarían su mA viejo hasta forzar o.maxMa = masterOut.maxMa.'
+        });
+      }
+
+      return findings;
+    }
+
+    // =========================================================================
+    // 1. ANALIZAR (PRE-VUELO + DIFF CATÁLOGO DE UN SAQUE)
+    // =========================================================================
+    function runUnifiedAnalysis() {
+      if (!indexRawText.trim()) {
+        showToast('Primero cargá el archivo index (.txt o .html).', true);
+        return;
+      }
+      if (excelPedalsList.length === 0 && excelPowerSuppliesList.length === 0) {
+        showToast('Primero cargá el archivo Excel (.xlsx).', true);
+        return;
+      }
+
+      const parsedPedals = parseArrayConstantFromIndex(indexRawText, 'DEFAULT_PEDALS_FALLBACK', parseSinglePedalObjectMeta);
+      if (!parsedPedals) {
+        showToast('No se encontró "DEFAULT_PEDALS_FALLBACK = [" en el archivo index.', true);
+        return;
+      }
+
+      const parsedPs = parseArrayConstantFromIndex(indexRawText, 'DEFAULT_POWER_SUPPLIES_FALLBACK', parseSinglePowerSupplyObjectMeta);
+      const syncMode = document.querySelector('input[name="pedal-sync-mode"]:checked')?.value || 'full';
+
+      // --- A. ANÁLISIS DE PEDALES ---
+      const existingPedals = parsedPedals.items;
+      const existingPedById = new Map(existingPedals.map(p => [p.id, p]));
+      const existingPedByBN = new Map(
+        existingPedals.map(p => [`${p.brand.toLowerCase()}||${p.name.toLowerCase()}`, p])
+      );
+
+      const acmnDiffs = [];
+      const ioDiffs = [];
+      const newPedals = [];
+      const idWarnings = [];
+      const matchedPedIds = new Set();
+
+      excelPedalsList.forEach(excelPedal => {
+        const imgCheck = resolveNormalizedImagePath(excelPedal, 'assets/img/pedales/');
+        if (imgCheck.mismatchNote) {
+          idWarnings.push(`${excelPedal.id}: ${imgCheck.mismatchNote}`);
+        }
+
+        let current = existingPedById.get(excelPedal.id);
+        let renamedFromId = null;
+
+        if (!current) {
+          const byBN = existingPedByBN.get(`${excelPedal.brand.toLowerCase()}||${excelPedal.name.toLowerCase()}`);
+          if (byBN) {
+            current = byBN;
+            renamedFromId = byBN.id;
+          }
+        }
+
+        if (!current) {
+          newPedals.push({ ...excelPedal, resolvedImageUrl: imgCheck.finalPath });
+          return;
+        }
+
+        matchedPedIds.add(current.id);
+        const changes = [];
+
+        if (renamedFromId && renamedFromId !== excelPedal.id) {
+          changes.push({ col: 'Col A — ID', oldVal: renamedFromId, newVal: excelPedal.id });
+        }
+        if ((current.name || '') !== (excelPedal.name || '')) {
+          changes.push({ col: 'Col C — Nombre', oldVal: current.name || '(vacío)', newVal: excelPedal.name || '(vacío)' });
+        }
+        const curManual = current.manualUrl || null;
+        const nextManual = excelPedal.manualUrl || null;
+        if (curManual !== nextManual) {
+          changes.push({ col: 'Col M — Manual PDF', oldVal: curManual || 'null', newVal: nextManual || 'null' });
+        }
+        if ((current.imageUrl || '') !== (imgCheck.finalPath || '')) {
+          changes.push({ col: 'Col N — Imagen', oldVal: current.imageUrl || '(vacío)', newVal: imgCheck.finalPath || '(vacío)' });
+        }
+
+        // Auditoría de E/S (Cols H, I, J, K)
+        const ioChanges = [];
+        if ((current.io || '') !== (excelPedal.io || '')) ioChanges.push(`H: ${current.io || '?'} → ${excelPedal.io}`);
+        if ((current.inputConfig || '') !== (excelPedal.inputConfig || '')) ioChanges.push(`I: ${current.inputConfig || '?'} → ${excelPedal.inputConfig}`);
+        if ((current.outputConfig || '') !== (excelPedal.outputConfig || '')) ioChanges.push(`J: ${current.outputConfig || '?'} → ${excelPedal.outputConfig}`);
+        if (current.isStereo !== null && current.isStereo !== excelPedal.isStereo) ioChanges.push(`K: ${current.isStereo} → ${excelPedal.isStereo}`);
+        if (ioChanges.length > 0) {
+          ioDiffs.push({ id: excelPedal.id, brand: excelPedal.brand, name: excelPedal.name, summary: ioChanges.join(' | ') });
+          changes.push({ col: 'Cols H–K — E/S (I & J)', oldVal: 'Desfasado', newVal: ioChanges.join(' · ') });
+        }
+
+        if (syncMode === 'full') {
+          if ((current.category || '') !== (excelPedal.category || '')) {
+            changes.push({ col: 'Col D — Categoría ES', oldVal: current.category || '(vacío)', newVal: excelPedal.category });
+          }
+          if ((current.categoryEn || '') !== (excelPedal.categoryEn || '')) {
+            changes.push({ col: 'Col E — Categoría EN', oldVal: current.categoryEn || '(vacío)', newVal: excelPedal.categoryEn });
+          }
+          if ((current.description || '') !== (excelPedal.description || '')) {
+            changes.push({ col: 'Col O — Descripción ES', oldVal: (current.description || '').slice(0, 40) + '…', newVal: (excelPedal.description || '').slice(0, 40) + '…' });
+          }
+          if ((current.descriptionEn || '') !== (excelPedal.descriptionEn || '')) {
+            changes.push({ col: 'Col P — Descripción EN', oldVal: (current.descriptionEn || '').slice(0, 40) + '…', newVal: (excelPedal.descriptionEn || '').slice(0, 40) + '…' });
+          }
+          if (current.maDraw !== null && current.maDraw !== excelPedal.maDraw) {
+            changes.push({ col: 'Col F — Consumo mA', oldVal: `${current.maDraw} mA`, newVal: `${excelPedal.maDraw} mA` });
+          }
+          if (current.priceUsd !== null && current.priceUsd !== excelPedal.priceUsd) {
+            changes.push({ col: 'Col Q — Precio USD', oldVal: `$${current.priceUsd}`, newVal: `$${excelPedal.priceUsd}` });
+          }
+        }
+
+        if (changes.length > 0) {
+          acmnDiffs.push({
+            id: excelPedal.id,
+            brand: excelPedal.brand,
+            name: excelPedal.name,
+            changes
+          });
+        }
+      });
+
+      const removedPedals = existingPedals.filter(p => !matchedPedIds.has(p.id));
+
+      // --- B. ANÁLISIS DE FUENTES ---
+      const psDiffs = [];
+      const newPowerSupplies = [];
+      const removedPowerSupplies = [];
+      const psIdWarnings = [];
+
+      if (parsedPs && excelPowerSuppliesList.length > 0) {
+        const existingPsList = parsedPs.items;
+        const existingPsById = new Map(existingPsList.map(ps => [ps.id, ps]));
+        const existingPsByBM = new Map(
+          existingPsList.map(ps => [`${ps.brand.toLowerCase()}||${ps.model.toLowerCase()}`, ps])
+        );
+        const matchedPsIds = new Set();
+
+        excelPowerSuppliesList.forEach(excelPs => {
+          const imgCheck = resolveNormalizedImagePath(excelPs, 'assets/img/fuentes/');
+          if (imgCheck.mismatchNote) {
+            psIdWarnings.push(`${excelPs.id}: ${imgCheck.mismatchNote}`);
+          }
+
+          let current = existingPsById.get(excelPs.id);
+          let renamedFromId = null;
+
+          if (!current) {
+            const byBM = existingPsByBM.get(`${excelPs.brand.toLowerCase()}||${excelPs.model.toLowerCase()}`);
+            if (byBM) {
+              current = byBM;
+              renamedFromId = byBM.id;
+            }
+          }
+
+          if (!current) {
+            newPowerSupplies.push({ ...excelPs, resolvedImageUrl: imgCheck.finalPath });
+            return;
+          }
+
+          matchedPsIds.add(current.id);
+          const changes = [];
+
+          if (renamedFromId && renamedFromId !== excelPs.id) {
+            changes.push({ col: 'Col A — ID', oldVal: renamedFromId, newVal: excelPs.id });
+          }
+          if ((current.brand || '') !== (excelPs.brand || '')) {
+            changes.push({ col: 'Col B — Marca', oldVal: current.brand || '(vacío)', newVal: excelPs.brand });
+          }
+          if ((current.model || '') !== (excelPs.model || '')) {
+            changes.push({ col: 'Col C — Modelo', oldVal: current.model || '(vacío)', newVal: excelPs.model });
+          }
+          const expectedMaArr = excelPs.derivedOutlets.map(o => o.maxMa);
+          const curMaStr = formatOutletsMaSummary(current.outletsMaxMa);
+          const nextMaStr = formatOutletsMaSummary(expectedMaArr);
+          if (current.outletsMaxMa.length !== excelPs.outletsCount || curMaStr !== nextMaStr) {
+            changes.push({
+              col: 'Col D/F — Salidas y maxMa',
+              oldVal: `${current.outletsMaxMa.length} sal. (${curMaStr})`,
+              newVal: `${excelPs.outletsCount} sal. (${nextMaStr})`
+            });
+          }
+          if (current.totalCapacityMa !== null && current.totalCapacityMa !== excelPs.totalCapacityMa) {
+            changes.push({ col: 'Col E — Capacidad mA', oldVal: `${current.totalCapacityMa} mA`, newVal: `${excelPs.totalCapacityMa} mA` });
+          }
+          if ((current.specOut || '') !== (excelPs.specOut || '')) {
+            changes.push({ col: 'Col F — Spec ES', oldVal: current.specOut || '(vacío)', newVal: excelPs.specOut });
+          }
+          if ((current.specOutEn || '') !== (excelPs.specOutEn || '')) {
+            changes.push({ col: 'Col G — Spec EN', oldVal: current.specOutEn || '(vacío)', newVal: excelPs.specOutEn });
+          }
+          if ((current.manualUrl || null) !== (excelPs.manualUrl || null)) {
+            changes.push({ col: 'Col H — Manual PDF', oldVal: current.manualUrl || 'null', newVal: excelPs.manualUrl || 'null' });
+          }
+          if ((current.imageUrl || '') !== (imgCheck.finalPath || '')) {
+            changes.push({ col: 'Col I — Imagen', oldVal: current.imageUrl || '(vacío)', newVal: imgCheck.finalPath });
+          }
+          if ((current.details || '') !== (excelPs.details || '')) {
+            changes.push({ col: 'Col J — Detalles ES', oldVal: current.details || '(vacío)', newVal: excelPs.details });
+          }
+          if ((current.detailsEn || '') !== (excelPs.detailsEn || '')) {
+            changes.push({ col: 'Col K — Detalles EN', oldVal: current.detailsEn || '(vacío)', newVal: excelPs.detailsEn });
+          }
+          if (current.priceUsd !== null && current.priceUsd !== excelPs.priceUsd) {
+            changes.push({ col: 'Col L — USD', oldVal: `$${current.priceUsd}`, newVal: `$${excelPs.priceUsd}` });
+          }
+
+          if (changes.length > 0) {
+            psDiffs.push({
+              id: excelPs.id,
+              brand: excelPs.brand,
+              model: excelPs.model,
+              changes
+            });
+          }
+        });
+
+        existingPsList.forEach(ps => {
+          if (!matchedPsIds.has(ps.id)) removedPowerSupplies.push(ps);
+        });
+      }
+
+      // --- C. AUDITORÍA TÉCNICA PRE-VUELO ---
+      const codeFindings = runCodePreflightAudit(indexRawText);
+
+      analysisState = {
+        hasRun: true,
+        acmnDiffs,
+        ioDiffs,
+        newPedals,
+        removedPedals,
+        idWarnings,
+        insertNewChoice: newPedals.length === 0 ? false : null,
+        selectedNewIds: new Set(newPedals.map(p => p.id)),
+        psDiffs,
+        newPowerSupplies,
+        removedPowerSupplies,
+        psIdWarnings,
+        insertNewPsChoice: newPowerSupplies.length === 0 ? false : null,
+        selectedNewPsIds: new Set(newPowerSupplies.map(ps => ps.id)),
+        codeFindings
+      };
+
+      document.getElementById('count-acmn').textContent = String(acmnDiffs.length);
+      document.getElementById('count-new').textContent = String(newPedals.length);
+      document.getElementById('count-removed').textContent = String(removedPedals.length);
+      document.getElementById('count-ps-diffs').textContent = String(psDiffs.length);
+      document.getElementById('count-ps-new').textContent = String(newPowerSupplies.length);
+      document.getElementById('count-ps-removed').textContent = String(removedPowerSupplies.length);
+      document.getElementById('count-audit-code').textContent = String(codeFindings.length);
+      document.getElementById('count-audit-io').textContent = String(ioDiffs.length);
+      document.getElementById('btn-apply-all').disabled = false;
+
+      renderUnifiedAnalysisReport();
+      showToast('Análisis completo (Pedales, Fuentes y Auditoría Técnica).');
+    }
+
+    function setInsertNewPedalsDecision(choice) {
+      analysisState.insertNewChoice = Boolean(choice);
+      if (choice && analysisState.selectedNewIds.size === 0) {
+        analysisState.selectedNewIds = new Set(analysisState.newPedals.map(p => p.id));
+      }
+      renderUnifiedAnalysisReport();
+    }
+
+    function toggleNewPedalCheckbox(id, checked) {
+      if (checked) analysisState.selectedNewIds.add(id);
+      else analysisState.selectedNewIds.delete(id);
+      renderUnifiedAnalysisReport();
+    }
+
+    function setInsertNewPsDecision(choice) {
+      analysisState.insertNewPsChoice = Boolean(choice);
+      if (choice && analysisState.selectedNewPsIds.size === 0) {
+        analysisState.selectedNewPsIds = new Set(analysisState.newPowerSupplies.map(ps => ps.id));
+      }
+      renderUnifiedAnalysisReport();
+    }
+
+    function toggleNewPsCheckbox(id, checked) {
+      if (checked) analysisState.selectedNewPsIds.add(id);
+      else analysisState.selectedNewPsIds.delete(id);
+      renderUnifiedAnalysisReport();
+    }
+
+    function renderUnifiedAnalysisReport() {
+      const box = document.getElementById('preanalysis-output-box');
+      if (!box) return;
+      const {
+        acmnDiffs, ioDiffs, newPedals, removedPedals, idWarnings, insertNewChoice, selectedNewIds,
+        psDiffs, newPowerSupplies, removedPowerSupplies, psIdWarnings, insertNewPsChoice, selectedNewPsIds,
+        codeFindings
+      } = analysisState;
+
+      let html = `<div class="space-y-4">`;
+
+      // BLOQUE 1: EQUIPO NUEVO (SI HAY) CON DECISIÓN SÍ / NO
+      if (newPedals.length > 0) {
+        html += `
+          <div class="p-3.5 rounded-lg bg-[#181A20] border border-[#10B981]/40 space-y-2.5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div>
+                <div class="text-[#10B981] font-semibold text-xs">
+                  <i class="fa-solid fa-circle-plus mr-1.5"></i>Hay ${newPedals.length} pedal(es) nuevo(s) en el Excel (Cols A–Q)
+                </div>
+                <p class="text-[11px] text-[#9CA3AF]">Confirmá si querés insertarlos leyendo toda la fila (A–Q):</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="setInsertNewPedalsDecision(true)"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${insertNewChoice === true ? 'bg-[#10B981] text-[#121316]' : 'bg-[#121316] text-[#10B981] border border-[#10B981]/40 hover:bg-[#10B981]/10'}">
+                  Sí, insertar
+                </button>
+                <button type="button" onclick="setInsertNewPedalsDecision(false)"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${insertNewChoice === false ? 'bg-[#F15A24] text-white' : 'bg-[#121316] text-[#9CA3AF] border border-[#2A2D36] hover:text-white'}">
+                  No omitir
+                </button>
+              </div>
+            </div>
+            <div class="max-h-40 overflow-y-auto space-y-1 pt-2 border-t border-[#2A2D36]">
+              ${newPedals.map(np => `
+                <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-[#121316] border border-[#2A2D36] cursor-pointer">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <input type="checkbox" ${selectedNewIds.has(np.id) ? 'checked' : ''} onchange="toggleNewPedalCheckbox('${escapeHtml(np.id)}', this.checked)" class="accent-[#10B981]">
+                    <span class="text-white truncate">${escapeHtml(np.brand)} — ${escapeHtml(np.name)} <span class="text-[#00A8CC]">[${escapeHtml(np.id)}]</span></span>
+                  </div>
+                  <span class="text-[10px] text-[#9CA3AF] shrink-0">${np.maDraw}mA · USD $${np.priceUsd}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (newPowerSupplies.length > 0) {
+        html += `
+          <div class="p-3.5 rounded-lg bg-[#181A20] border border-[#10B981]/40 space-y-2.5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div>
+                <div class="text-[#10B981] font-semibold text-xs">
+                  <i class="fa-solid fa-circle-plus mr-1.5"></i>Hay ${newPowerSupplies.length} fuente(s) nueva(s) en el Excel (Cols A–L)
+                </div>
+                <p class="text-[11px] text-[#9CA3AF]">Confirmá si querés insertarlas leyendo toda la fila (A–L):</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="setInsertNewPsDecision(true)"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${insertNewPsChoice === true ? 'bg-[#10B981] text-[#121316]' : 'bg-[#121316] text-[#10B981] border border-[#10B981]/40 hover:bg-[#10B981]/10'}">
+                  Sí, insertar
+                </button>
+                <button type="button" onclick="setInsertNewPsDecision(false)"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${insertNewPsChoice === false ? 'bg-[#F15A24] text-white' : 'bg-[#121316] text-[#9CA3AF] border border-[#2A2D36] hover:text-white'}">
+                  No omitir
+                </button>
+              </div>
+            </div>
+            <div class="max-h-40 overflow-y-auto space-y-1 pt-2 border-t border-[#2A2D36]">
+              ${newPowerSupplies.map(nps => `
+                <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-[#121316] border border-[#2A2D36] cursor-pointer">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <input type="checkbox" ${selectedNewPsIds.has(nps.id) ? 'checked' : ''} onchange="toggleNewPsCheckbox('${escapeHtml(nps.id)}', this.checked)" class="accent-[#10B981]">
+                    <span class="text-white truncate">${escapeHtml(nps.brand)} — ${escapeHtml(nps.model)} <span class="text-[#8B5CF6]">[${escapeHtml(nps.id)}]</span></span>
+                  </div>
+                  <span class="text-[10px] text-[#9CA3AF] shrink-0">${nps.outletsCount} sal. (${formatOutletsMaSummary(nps.derivedOutlets.map(o => o.maxMa))})</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // BLOQUE 2: DIFFS DE PEDALES Y FUENTES
+      html += `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">`;
+
+      // Pedales diff
+      html += `
+        <div class="p-3 rounded-lg bg-[#181A20] border border-[#2A2D36] space-y-2">
+          <div class="text-white font-semibold text-xs flex items-center justify-between">
+            <span><i class="fa-solid fa-guitar text-[#00A8CC] mr-1.5"></i>Pedales a actualizar</span>
+            <span class="text-[#00A8CC]">${acmnDiffs.length}</span>
+          </div>
+          ${acmnDiffs.length === 0
+            ? `<div class="text-[11px] text-[#9CA3AF]">Sin cambios pendientes en pedales existentes.</div>`
+            : `<div class="max-h-52 overflow-y-auto space-y-1.5">
+                ${acmnDiffs.map(item => `
+                  <div class="p-2 rounded bg-[#121316] border border-[#2A2D36] space-y-0.5">
+                    <div class="text-white font-medium">${escapeHtml(item.brand)} — ${escapeHtml(item.name)} <span class="text-[#00A8CC]">[${escapeHtml(item.id)}]</span></div>
+                    ${item.changes.map(c => `
+                      <div class="text-[10px] pl-2 border-l border-[#00A8CC]">
+                        <span class="text-[#9CA3AF]">${escapeHtml(c.col)}:</span>
+                        <span class="text-[#6B7280] line-through">${escapeHtml(c.oldVal)}</span> →
+                        <span class="text-[#10B981]">${escapeHtml(c.newVal)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                `).join('')}
+              </div>`
+          }
+        </div>
+      `;
+
+      // Fuentes diff
+      html += `
+        <div class="p-3 rounded-lg bg-[#181A20] border border-[#2A2D36] space-y-2">
+          <div class="text-white font-semibold text-xs flex items-center justify-between">
+            <span><i class="fa-solid fa-plug-circle-bolt text-[#8B5CF6] mr-1.5"></i>Fuentes a actualizar (Cols A–L)</span>
+            <span class="text-[#8B5CF6]">${psDiffs.length}</span>
+          </div>
+          ${psDiffs.length === 0
+            ? `<div class="text-[11px] text-[#9CA3AF]">Sin cambios pendientes en fuentes existentes.</div>`
+            : `<div class="max-h-52 overflow-y-auto space-y-1.5">
+                ${psDiffs.map(item => `
+                  <div class="p-2 rounded bg-[#121316] border border-[#2A2D36] space-y-0.5">
+                    <div class="text-white font-medium">${escapeHtml(item.brand)} — ${escapeHtml(item.model)} <span class="text-[#8B5CF6]">[${escapeHtml(item.id)}]</span></div>
+                    ${item.changes.map(c => `
+                      <div class="text-[10px] pl-2 border-l border-[#8B5CF6]">
+                        <span class="text-[#9CA3AF]">${escapeHtml(c.col)}:</span>
+                        <span class="text-[#6B7280] line-through">${escapeHtml(c.oldVal)}</span> →
+                        <span class="text-[#10B981]">${escapeHtml(c.newVal)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                `).join('')}
+              </div>`
+          }
+        </div>
+      `;
+
+      html += `</div>`;
+
+      // BLOQUE 3: AUDITORÍA TÉCNICA PRE-VUELO + E/S H-K + ELIMINADOS
+      html += `<details class="bg-[#181A20] border border-[#2A2D36] rounded-lg p-3" ${codeFindings.length > 0 || removedPedals.length > 0 || removedPowerSupplies.length > 0 ? 'open' : ''}>
+        <summary class="cursor-pointer text-xs font-semibold text-white flex items-center justify-between select-none">
+          <span><i class="fa-solid fa-stethoscope text-[#EAB308] mr-1.5"></i>Auditoría Técnica Pre-Vuelo (${codeFindings.length} hallazgos) · Eliminados (${removedPedals.length + removedPowerSupplies.length}) · E/S H–K (${ioDiffs.length})</span>
+          <span class="text-[10px] text-[#9CA3AF]">Ver detalle</span>
+        </summary>
+        <div class="pt-3 mt-2 border-t border-[#2A2D36] space-y-2.5 text-[11px]">
+          ${codeFindings.length === 0
+            ? `<div class="text-[#10B981]"><i class="fa-solid fa-check mr-1"></i>Sin hallazgos técnicos críticos en el código base.</div>`
+            : codeFindings.map(f => `
+                <div class="p-2 rounded bg-[#121316] border border-[#2A2D36] flex items-start justify-between gap-2">
+                  <div>
+                    <div class="${f.severity === 'critical' ? 'text-[#F15A24]' : 'text-[#EAB308]'} font-semibold">${escapeHtml(f.title)}</div>
+                    <div class="text-[#9CA3AF] text-[10px]">${escapeHtml(f.detail)}</div>
+                  </div>
+                </div>
+              `).join('')
+          }
+          ${ioDiffs.length > 0 ? `
+            <div class="p-2 rounded bg-[#121316] border border-[#2A2D36]">
+              <div class="text-[#8B5CF6] font-semibold mb-1">Diferencias en E/S Cols H–K (${ioDiffs.length} pedales):</div>
+              <div class="max-h-24 overflow-y-auto space-y-0.5 text-[10px] text-[#D1D5DB]">
+                ${ioDiffs.map(d => `<div>• <strong>${escapeHtml(d.id)}</strong>: ${escapeHtml(d.summary)}</div>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+          ${(removedPedals.length > 0 || removedPowerSupplies.length > 0) ? `
+            <div class="p-2 rounded bg-[#121316] border border-[#F15A24]/30">
+              <div class="text-[#F15A24] font-semibold mb-1">Ausentes en el Excel (se eliminan del array):</div>
+              <div class="text-[10px] text-[#D1D5DB] space-y-0.5">
+                ${removedPedals.map(rp => `<div>✕ Pedal: ${escapeHtml(rp.brand)} — ${escapeHtml(rp.name)} [${escapeHtml(rp.id)}]</div>`).join('')}
+                ${removedPowerSupplies.map(rps => `<div>✕ Fuente: ${escapeHtml(rps.brand)} — ${escapeHtml(rps.model)} [${escapeHtml(rps.id)}]</div>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+          ${(idWarnings.length > 0 || psIdWarnings.length > 0) ? `
+            <div class="p-2 rounded bg-[#121316] border border-[#2A2D36] text-[10px] text-[#9CA3AF]">
+              <strong class="text-white">Rutas de imagen normalizadas al ID:</strong>
+              ${[...idWarnings, ...psIdWarnings].map(w => `<div>• ${escapeHtml(w)}</div>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      </details>`;
+
+      html += `</div>`;
+      box.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 2. APLICAR TODO DE UN SAQUE (CATÁLOGO + REGLAS SEGURAS)
+    // =========================================================================
+    function replaceStringPropInRaw(rawText, propName, newVal) {
+      const serialized = JSON.stringify(String(newVal));
+      const rx = new RegExp(`(["']?${propName}["']?\\s*:\\s*)(?:"(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*'|null)`);
+      if (rx.test(rawText)) {
+        return rawText.replace(rx, (_, prefix) => prefix + serialized);
+      }
+      return rawText;
+    }
+
+    function replaceNullablePropInRaw(rawText, propName, newVal) {
+      const serialized = newVal ? JSON.stringify(String(newVal)) : 'null';
+      const rx = new RegExp(`(["']?${propName}["']?\\s*:\\s*)(?:"(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*'|null)`);
+      if (rx.test(rawText)) {
+        return rawText.replace(rx, (_, prefix) => prefix + serialized);
+      }
+      return rawText;
+    }
+
+    function replaceNumberPropInRaw(rawText, propName, numVal) {
+      const rx = new RegExp(`(["']?${propName}["']?\\s*:\\s*)(-?\\d+(?:\\.\\d+)?)`);
+      if (rx.test(rawText)) {
+        return rawText.replace(rx, (_, prefix) => prefix + String(Number(numVal) || 0));
+      }
+      return rawText;
+    }
+
+    function replaceBoolPropInRaw(rawText, propName, boolVal) {
+      const rx = new RegExp(`(["']?${propName}["']?\\s*:\\s*)(?:true|false)\\b`);
+      if (rx.test(rawText)) {
+        return rawText.replace(rx, (_, prefix) => prefix + (boolVal ? 'true' : 'false'));
+      }
+      return rawText;
+    }
+
+    function patchExistingPedalObject(rawObj, excelPedal, normalizedImagePath, mode) {
+      let updated = rawObj;
+      updated = replaceStringPropInRaw(updated, 'id', excelPedal.id);
+      updated = replaceStringPropInRaw(updated, 'name', excelPedal.name);
+      updated = replaceStringPropInRaw(updated, 'io', excelPedal.io);
+      updated = replaceStringPropInRaw(updated, 'inputConfig', excelPedal.inputConfig);
+      updated = replaceStringPropInRaw(updated, 'outputConfig', excelPedal.outputConfig);
+      updated = replaceBoolPropInRaw(updated, 'isStereo', Boolean(excelPedal.isStereo));
+      updated = replaceNullablePropInRaw(updated, 'manualUrl', excelPedal.manualUrl);
+      updated = replaceStringPropInRaw(updated, 'imageUrl', normalizedImagePath);
+
+      if (mode === 'full') {
+        updated = replaceStringPropInRaw(updated, 'brand', excelPedal.brand);
+        updated = replaceStringPropInRaw(updated, 'category', excelPedal.category);
+        if (/["']?categoryEn["']?\s*:/.test(updated)) {
+          updated = replaceStringPropInRaw(updated, 'categoryEn', excelPedal.categoryEn || excelPedal.category);
+        } else {
+          updated = updated.replace(
+            /(["']?category["']?\s*:\s*"(?:[^"\\]|\\.)*",?)/,
+            `$1\n    "categoryEn": ${JSON.stringify(excelPedal.categoryEn || excelPedal.category)},`
+          );
+        }
+        updated = replaceNumberPropInRaw(updated, 'maDraw', excelPedal.maDraw);
+        updated = replaceNumberPropInRaw(updated, 'maBase', excelPedal.maDraw);
+        updated = replaceNumberPropInRaw(updated, 'maSafety', excelPedal.maSafety);
+        updated = replaceNumberPropInRaw(updated, 'maWithMargin', excelPedal.maSafety);
+        updated = replaceStringPropInRaw(updated, 'description', excelPedal.description);
+        if (/["']?descriptionEn["']?\s*:/.test(updated)) {
+          updated = replaceStringPropInRaw(updated, 'descriptionEn', excelPedal.descriptionEn || excelPedal.description);
+        } else {
+          updated = updated.replace(
+            /(["']?description["']?\s*:\s*"(?:[^"\\]|\\.)*",?)/,
+            `$1\n    "descriptionEn": ${JSON.stringify(excelPedal.descriptionEn || excelPedal.description)},`
+          );
+        }
+        updated = replaceNumberPropInRaw(updated, 'priceUsd', excelPedal.priceUsd);
+      }
+
+      return updated;
+    }
+
+    function buildNewPedalObjectFromColsAQ(excelPedal, normalizedImagePath) {
+      const obj = {
+        id: excelPedal.id,
+        brand: excelPedal.brand,
+        name: excelPedal.name,
+        category: excelPedal.category,
+        categoryEn: excelPedal.categoryEn || excelPedal.category,
+        subType: excelPedal.category,
+        maDraw: excelPedal.maDraw,
+        maSafety: excelPedal.maSafety,
+        io: excelPedal.io,
+        inputConfig: excelPedal.inputConfig,
+        outputConfig: excelPedal.outputConfig,
+        isStereo: Boolean(excelPedal.isStereo),
+        voltage: excelPedal.voltage || '9V DC',
+        manualUrl: excelPedal.manualUrl || null,
+        imageUrl: normalizedImagePath,
+        description: excelPedal.description,
+        descriptionEn: excelPedal.descriptionEn || excelPedal.description,
+        priceUsd: excelPedal.priceUsd
+      };
+
+      return JSON.stringify(obj, null, 2)
+        .split('\n')
+        .map(line => '  ' + line)
+        .join('\n');
+    }
+
+    function patchExistingPowerSupplyObjectAL(rawObj, excelPs, normalizedImagePath) {
+      let updated = rawObj;
+      updated = replaceStringPropInRaw(updated, 'id', excelPs.id);
+      updated = replaceStringPropInRaw(updated, 'brand', excelPs.brand);
+      updated = replaceStringPropInRaw(updated, 'model', excelPs.model);
+      if (/["']?name["']?\s*:/.test(updated)) {
+        updated = replaceStringPropInRaw(updated, 'name', excelPs.model);
+      }
+      updated = replaceNumberPropInRaw(updated, 'totalCapacityMa', excelPs.totalCapacityMa);
+      updated = replaceNumberPropInRaw(updated, 'totalMaxMa', excelPs.totalCapacityMa);
+      updated = replaceStringPropInRaw(updated, 'specOut', excelPs.specOut);
+      if (/["']?specOutEn["']?\s*:/.test(updated)) {
+        updated = replaceStringPropInRaw(updated, 'specOutEn', excelPs.specOutEn);
+      } else {
+        updated = updated.replace(
+          /(["']?specOut["']?\s*:\s*"(?:[^"\\]|\\.)*",?)/,
+          `$1\n    "specOutEn": ${JSON.stringify(excelPs.specOutEn)},`
+        );
+      }
+      updated = replaceNullablePropInRaw(updated, 'manualUrl', excelPs.manualUrl);
+      updated = replaceStringPropInRaw(updated, 'imageUrl', normalizedImagePath);
+      updated = replaceStringPropInRaw(updated, 'details', excelPs.details);
+      if (/["']?detailsEn["']?\s*:/.test(updated)) {
+        updated = replaceStringPropInRaw(updated, 'detailsEn', excelPs.detailsEn);
+      } else {
+        updated = updated.replace(
+          /(["']?details["']?\s*:\s*"(?:[^"\\]|\\.)*",?)/,
+          `$1\n    "detailsEn": ${JSON.stringify(excelPs.detailsEn)},`
+        );
+      }
+      updated = replaceNumberPropInRaw(updated, 'priceUsd', excelPs.priceUsd);
+
+      const serializedOutlets = JSON.stringify(excelPs.derivedOutlets, null, 2)
+        .split('\n')
+        .map((line, i) => (i === 0 ? line : '    ' + line))
+        .join('\n');
+
+      const outletsRx = /(["']?outlets["']?\s*:\s*)\[[\s\S]*?\]/;
+      if (outletsRx.test(updated)) {
+        updated = updated.replace(outletsRx, (_, prefix) => prefix + serializedOutlets);
+      }
+
+      return updated;
+    }
+
+    function buildNewPowerSupplyObjectFromColsAL(excelPs, normalizedImagePath) {
+      const obj = {
+        id: excelPs.id,
+        brand: excelPs.brand,
+        model: excelPs.model,
+        totalCapacityMa: excelPs.totalCapacityMa,
+        specOut: excelPs.specOut,
+        specOutEn: excelPs.specOutEn,
+        manualUrl: excelPs.manualUrl || null,
+        imageUrl: normalizedImagePath,
+        details: excelPs.details,
+        detailsEn: excelPs.detailsEn,
+        priceUsd: excelPs.priceUsd,
+        outlets: excelPs.derivedOutlets
+      };
+
+      return JSON.stringify(obj, null, 2)
+        .split('\n')
+        .map(line => '  ' + line)
+        .join('\n');
+    }
+
+    function applySafeCodeRules(code) {
+      let out = code;
+      const runI18n = document.getElementById('opt-rule-i18n')?.checked ?? true;
+      const runDedup = document.getElementById('opt-rule-dedup')?.checked ?? true;
+      const runDom = document.getElementById('opt-rule-dom')?.checked ?? true;
+
+      if (runI18n) {
+        if (!/name=["']google["']\s+content=["']notranslate["']/i.test(out) && /<head[^>]*>/i.test(out)) {
+          out = out.replace(/<head([^>]*)>/i, `<head$1>\n  <meta name="google" content="notranslate">`);
+        }
+      }
+
+      if (runDedup) {
+        out = out.replace(/saveStateToLocalStorage\(\)\s*;\s*\n\s*saveStateToLocalStorage\(\)\s*;/g, 'saveStateToLocalStorage();');
+      }
+
+      if (runDom) {
+        // Asegurar sincronización de ES/EN, E/S (Cols H-K), USD y o.maxMa al hidratar desde localStorage
+        if (/function\s+syncSavedItemsWithMasterCatalog/.test(out)) {
+          if (!/p\.inputConfig\s*=\s*master\.inputConfig/.test(out)) {
+            out = out.replace(
+              /(if\s*\(\s*master\.descriptionEn\s*\)\s*\{\s*p\.descriptionEn\s*=\s*master\.descriptionEn\s*;\s*\})/,
+              `$1\n        if (master.description) { p.description = master.description; p.desc = master.description; }\n        if (master.categoryEn) p.categoryEn = master.categoryEn;\n        if (typeof master.priceUsd === 'number') p.priceUsd = master.priceUsd;\n        if (master.io) p.io = master.io;\n        if (master.inputConfig) p.inputConfig = master.inputConfig;\n        if (master.outputConfig) p.outputConfig = master.outputConfig;\n        if (typeof master.isStereo === 'boolean') p.isStereo = master.isStereo;`
+            );
+          }
+          if (!/o\.maxMa\s*=\s*masterOut\.maxMa/.test(out)) {
+            out = out.replace(
+              /(if\s*\(\s*master\.detailsEn\s*\)\s*\{\s*ps\.detailsEn\s*=\s*master\.detailsEn\s*;\s*\})/,
+              `$1\n        if (Array.isArray(ps.outlets) && Array.isArray(master.outlets)) {\n          ps.outlets.forEach((o, idx) => { const masterOut = master.outlets[idx]; if (masterOut && masterOut.maxMa) o.maxMa = masterOut.maxMa; });\n        }`
+            );
+          }
+        }
+      }
+
+      return out;
+    }
+
+    function applyAllUnified() {
+      if (!analysisState.hasRun) {
+        runUnifiedAnalysis();
+      }
+      if (analysisState.newPedals.length > 0 && analysisState.insertNewChoice === null) {
+        showToast('Seleccioná "Sí, insertar" o "No omitir" en pedales nuevos antes de aplicar.', true);
+        return;
+      }
+      if (analysisState.newPowerSupplies.length > 0 && analysisState.insertNewPsChoice === null) {
+        showToast('Seleccioná "Sí, insertar" o "No omitir" en fuentes nuevas antes de aplicar.', true);
+        return;
+      }
+
+      const parsedPedals = parseArrayConstantFromIndex(indexRawText, 'DEFAULT_PEDALS_FALLBACK', parseSinglePedalObjectMeta);
+      if (!parsedPedals) {
+        showToast('No se encontró DEFAULT_PEDALS_FALLBACK en el index.', true);
+        return;
+      }
+
+      const parsedPs = parseArrayConstantFromIndex(indexRawText, 'DEFAULT_POWER_SUPPLIES_FALLBACK', parseSinglePowerSupplyObjectMeta);
+      const syncMode = document.querySelector('input[name="pedal-sync-mode"]:checked')?.value || 'full';
+
+      // 1. Reconstruir Pedales
+      const existingPedById = new Map(parsedPedals.items.map(p => [p.id, p]));
+      const existingPedByBN = new Map(
+        parsedPedals.items.map(p => [`${p.brand.toLowerCase()}||${p.name.toLowerCase()}`, p])
+      );
+
+      const rebuiltPedals = [];
+      excelPedalsList.forEach(excelPedal => {
+        const imgCheck = resolveNormalizedImagePath(excelPedal, 'assets/img/pedales/');
+        let current = existingPedById.get(excelPedal.id);
+        if (!current) {
+          current = existingPedByBN.get(`${excelPedal.brand.toLowerCase()}||${excelPedal.name.toLowerCase()}`);
+        }
+
+        if (current) {
+          rebuiltPedals.push(patchExistingPedalObject(current.rawObj, excelPedal, imgCheck.finalPath, syncMode));
+        } else if (analysisState.insertNewChoice === true && analysisState.selectedNewIds.has(excelPedal.id)) {
+          rebuiltPedals.push(buildNewPedalObjectFromColsAQ(excelPedal, imgCheck.finalPath));
+        }
+      });
+      const newPedalsArrayContent = '\n' + rebuiltPedals.join(',\n') + '\n';
+
+      // 2. Reconstruir Fuentes
+      let newPsArrayContent = null;
+      let rebuiltPsCount = 0;
+
+      if (parsedPs && excelPowerSuppliesList.length > 0) {
+        const existingPsById = new Map(parsedPs.items.map(ps => [ps.id, ps]));
+        const existingPsByBM = new Map(
+          parsedPs.items.map(ps => [`${ps.brand.toLowerCase()}||${ps.model.toLowerCase()}`, ps])
+        );
+
+        const rebuiltPsList = [];
+        excelPowerSuppliesList.forEach(excelPs => {
+          const imgCheck = resolveNormalizedImagePath(excelPs, 'assets/img/fuentes/');
+          let current = existingPsById.get(excelPs.id);
+          if (!current) {
+            current = existingPsByBM.get(`${excelPs.brand.toLowerCase()}||${excelPs.model.toLowerCase()}`);
+          }
+
+          if (current) {
+            rebuiltPsList.push(patchExistingPowerSupplyObjectAL(current.rawObj, excelPs, imgCheck.finalPath));
+          } else if (analysisState.insertNewPsChoice === true && analysisState.selectedNewPsIds.has(excelPs.id)) {
+            rebuiltPsList.push(buildNewPowerSupplyObjectFromColsAL(excelPs, imgCheck.finalPath));
+          }
+        });
+
+        rebuiltPsCount = rebuiltPsList.length;
+        newPsArrayContent = '\n' + rebuiltPsList.join(',\n') + '\n';
+      }
+
+      // 3. Reemplazo quirúrgico ordenado descendente
+      const replacements = [
+        {
+          start: parsedPedals.arrayOpenIdx,
+          end: parsedPedals.arrayCloseIdx,
+          content: newPedalsArrayContent
+        }
+      ];
+
+      if (parsedPs && newPsArrayContent !== null) {
+        replacements.push({
+          start: parsedPs.arrayOpenIdx,
+          end: parsedPs.arrayCloseIdx,
+          content: newPsArrayContent
+        });
+      }
+
+      replacements.sort((a, b) => b.start - a.start);
+
+      let patched = indexRawText;
+      replacements.forEach(rep => {
+        patched = patched.slice(0, rep.start) + rep.content + patched.slice(rep.end);
+      });
+
+      // 4. Aplicar reglas seguras de saneamiento
+      patched = applySafeCodeRules(patched);
+
+      finalPatchedIndexText = patched;
+
+      const origKb = (indexRawText.length / 1024).toFixed(1);
+      const nextKb = (finalPatchedIndexText.length / 1024).toFixed(1);
+      const diffKb = (Number(nextKb) - Number(origKb)).toFixed(1);
+      const sign = Number(diffKb) > 0 ? '+' : '';
+      document.getElementById('kb-metrics-label').textContent = `Base: ${origKb} KB → Final: ${nextKb} KB (${sign}${diffKb} KB)`;
+
+      document.getElementById('btn-preview-after').disabled = false;
+      document.getElementById('btn-download-txt').disabled = false;
+      document.getElementById('btn-download-html').disabled = false;
+
+      showToast(`¡Listo! (${rebuiltPedals.length} pedales, ${rebuiltPsCount} fuentes). Ya podés probar después o descargar.`);
+    }
+
+    // =========================================================================
+    // PRUEBAS EN VIVO (ANTES Y DESPUÉS — MODAL Y PESTAÑA NUEVA IDÉNTICOS)
+    // =========================================================================
+    function buildStandaloneRunnableHtml(rawHtml) {
+      let html = String(rawHtml || '');
+      if (!/<html/i.test(html)) {
+        html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"></head><body>${html}</body></html>`;
+      }
+      return html;
+    }
+
+    function openLivePreview(mode) {
+      const code = mode === 'after' ? finalPatchedIndexText : indexRawText;
+      if (!code.trim()) {
+        showToast(mode === 'after' ? 'Primero aplicá los cambios para probar después.' : 'Cargá primero el index base.', true);
+        return;
+      }
+
+      currentModalPreviewMode = mode;
+      const modal = document.getElementById('live-preview-modal');
+      const iframe = document.getElementById('live-preview-iframe');
+      const badge = document.getElementById('live-modal-badge');
+      const title = document.getElementById('live-modal-title');
+
+      badge.textContent = mode === 'after' ? 'DESPUÉS (Procesado)' : 'ANTES (Original)';
+      badge.className = mode === 'after'
+        ? 'px-2 py-0.5 rounded bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981]'
+        : 'px-2 py-0.5 rounded bg-[#1F222A] border border-[#2A2D36] text-[#9CA3AF]';
+      title.textContent = mode === 'after'
+        ? `${indexOriginalBaseName}_catalogo-opt.html`
+        : `${indexOriginalBaseName} (original)`;
+
+      const runnable = buildStandaloneRunnableHtml(code);
+      const blob = new Blob([runnable], { type: 'text/html;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+      iframe.src = blobUrl;
+      modal.classList.remove('hidden');
+    }
+
+    function openCurrentPreviewInNewTab() {
+      const code = currentModalPreviewMode === 'after' ? finalPatchedIndexText : indexRawText;
+      if (!code.trim()) return;
+      const runnable = buildStandaloneRunnableHtml(code);
+      const blob = new Blob([runnable], { type: 'text/html;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank', 'noopener');
+    }
+
+    function closeLivePreviewModal() {
+      const modal = document.getElementById('live-preview-modal');
+      const iframe = document.getElementById('live-preview-iframe');
+      if (iframe) iframe.src = 'about:blank';
+      if (modal) modal.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // DESCARGA FINAL (.TXT Y .HTML)
+    // =========================================================================
+    function downloadOutputFile(ext) {
+      if (!finalPatchedIndexText) {
+        showToast('Primero hacé clic en "2. Aplicar todo".', true);
+        return;
+      }
+      const filename = `${indexOriginalBaseName}_catalogo-opt.${ext}`;
+      const mime = ext === 'html' ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8';
+      const blob = new Blob([finalPatchedIndexText], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Descargando ${filename}`);
+    }
+  </script>
+</body>
+</html>
