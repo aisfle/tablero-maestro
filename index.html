@@ -109,11 +109,18 @@
               <span>Conversor de Imágenes a 400×400 JPG (100% calidad)</span>
             </h2>
             <p class="text-xs text-[#9CA3AF] mt-0.5">
-              Encuadra proporcionalmente cada archivo en <span class="font-mono text-white">400×400 px</span> sobre fondo blanco (<span class="font-mono text-white">#FFFFFF</span>) conservando su nombre de código en <span class="font-mono text-white">.jpg</span>.
+              Recorta simétricamente a <span class="font-mono text-white">1:1</span> (o encuadra completo sobre <span class="font-mono text-white">#FFFFFF</span>) y exporta a <span class="font-mono text-white">400×400 px .jpg</span> conservando su nombre.
             </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-[#121316] border border-[#2A2D36] rounded-lg px-2.5 py-1.5 text-xs font-mono">
+              <span class="text-[#9CA3AF]">Ajuste 1:1:</span>
+              <select id="jpg-fit-mode-select" onchange="reprocessAllImages()" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer">
+                <option value="cover" selected class="bg-[#121316]">Recortar 1:1 (Centrado)</option>
+                <option value="contain" class="bg-[#121316]">Encuadrar completo (Blanco)</option>
+              </select>
+            </div>
             <div class="flex items-center gap-1.5 bg-[#121316] border border-[#2A2D36] rounded-lg px-2.5 py-1.5 text-xs font-mono">
               <span class="text-[#9CA3AF]">Margen interno:</span>
               <select id="jpg-padding-select" onchange="reprocessAllImages()" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer">
@@ -517,10 +524,11 @@
 
     async function addImageFiles(files) {
       const padding = Number(document.getElementById('jpg-padding-select')?.value ?? 0);
+      const fitMode = document.getElementById('jpg-fit-mode-select')?.value || 'cover';
 
       for (const file of files) {
         try {
-          const item = await convertSingleImageTo400Jpg(file, 1.0, padding);
+          const item = await convertSingleImageTo400Jpg(file, 1.0, padding, fitMode);
           processedImages.push(item);
         } catch (err) {
           showToast(`No se pudo procesar ${file.name}`, true);
@@ -530,7 +538,7 @@
       showToast(`${files.length} imagen(es) convertidas a 400×400 JPG.`);
     }
 
-    function convertSingleImageTo400Jpg(file, quality = 1.0, padding = 0) {
+    function convertSingleImageTo400Jpg(file, quality = 1.0, padding = 0, fitMode = 'cover') {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('Error de lectura'));
@@ -548,15 +556,38 @@
             ctx.fillRect(0, 0, SIZE, SIZE);
 
             const maxInner = Math.max(40, SIZE - padding * 2);
-            const scale = Math.min(maxInner / img.naturalWidth, maxInner / img.naturalHeight);
-            const drawW = Math.round(img.naturalWidth * scale);
-            const drawH = Math.round(img.naturalHeight * scale);
-            const offsetX = Math.round((SIZE - drawW) / 2);
-            const offsetY = Math.round((SIZE - drawH) / 2);
+            const srcW = img.naturalWidth;
+            const srcH = img.naturalHeight;
 
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+            let cropInfo = '1:1';
+            if (fitMode === 'cover') {
+              // Recorte simétrico 1:1 centrado: elimina el sobrante por igual de ambos lados (horizontal o vertical)
+              const side = Math.min(srcW, srcH);
+              const sx = Math.round((srcW - side) / 2);
+              const sy = Math.round((srcH - side) / 2);
+              const destX = Math.round((SIZE - maxInner) / 2);
+              const destY = Math.round((SIZE - maxInner) / 2);
+
+              if (srcW > srcH) {
+                cropInfo = `-${sx}px izq/der`;
+              } else if (srcH > srcW) {
+                cropInfo = `-${sy}px arr/abj`;
+              }
+
+              ctx.drawImage(img, sx, sy, side, side, destX, destY, maxInner, maxInner);
+            } else {
+              // Encuadre proporcional completo con fondo blanco
+              const scale = Math.min(maxInner / srcW, maxInner / srcH);
+              const drawW = Math.round(srcW * scale);
+              const drawH = Math.round(srcH * scale);
+              const offsetX = Math.round((SIZE - drawW) / 2);
+              const offsetY = Math.round((SIZE - drawH) / 2);
+
+              ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+            }
 
             const dataUrl = canvas.toDataURL('image/jpeg', quality);
             canvas.toBlob((blob) => {
@@ -569,7 +600,9 @@
                 fileRef: file,
                 originalName: file.name,
                 outputName: slugifyFilename(file.name),
-                origDims: `${img.naturalWidth}×${img.naturalHeight}`,
+                origDims: `${srcW}×${srcH}`,
+                cropInfo,
+                fitMode,
                 blob,
                 dataUrl,
                 sizeBytes: blob.size
@@ -585,10 +618,11 @@
     async function reprocessAllImages() {
       if (!processedImages.length) return;
       const padding = Number(document.getElementById('jpg-padding-select')?.value ?? 0);
+      const fitMode = document.getElementById('jpg-fit-mode-select')?.value || 'cover';
 
       const updated = [];
       for (const item of processedImages) {
-        const next = await convertSingleImageTo400Jpg(item.fileRef, 1.0, padding);
+        const next = await convertSingleImageTo400Jpg(item.fileRef, 1.0, padding, fitMode);
         next.id = item.id;
         next.outputName = item.outputName;
         updated.push(next);
@@ -684,7 +718,7 @@
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-[10px] font-mono text-[#9CA3AF]">
               <span>${item.origDims} → <strong class="text-[#10B981]">400×400</strong></span>
-              <span>${(item.sizeBytes / 1024).toFixed(1)} KB</span>
+              <span>${item.fitMode === 'cover' ? `<span class="text-[#00A8CC]">${escapeHtml(item.cropInfo)}</span> · ` : ''}${(item.sizeBytes / 1024).toFixed(1)} KB</span>
             </div>
             <div class="flex items-center gap-1">
               <input type="text" value="${escapeHtml(item.outputName)}" onchange="updateImageOutputName('${item.id}', this.value)"
