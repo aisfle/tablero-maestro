@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Pedal Rig — Unified Studio &amp; Index Auditor</title>
+  <title>My Pedal Rig — Fotos de Equipamiento &amp; Auditor de Catálogo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -29,50 +29,53 @@
     ::-webkit-scrollbar-thumb:hover { background: #3B3F4C; }
     .dropzone-active {
       border-color: #00A8CC !important;
-      background-color: rgba(0, 168, 204, 0.06) !important;
+      background-color: rgba(0, 168, 204, 0.08) !important;
     }
   </style>
 </head>
-<body class="bg-[#121316] text-white font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-[#121316] text-white font-sans antialiased min-h-screen flex flex-col selection:bg-[#00A8CC] selection:text-white">
 
-  <!-- Header sobrio -->
+  <!-- Header Unificado (2 Pestañas) -->
   <header class="bg-[#181A20] border-b border-[#2A2D36] px-4 sm:px-6 py-3 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-[#121316] border border-[#2A2D36] flex items-center justify-center shrink-0">
-          <i class="fa-solid fa-sliders text-[#00A8CC] text-xs"></i>
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00A8CC] to-[#8B5CF6] flex items-center justify-center shadow-md shrink-0">
+          <i class="fa-solid fa-sliders text-white text-sm"></i>
         </div>
         <div>
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">
-            My Pedal Rig — Unified Studio
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-2">
+            My Pedal Rig — Studio
+            <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#00A8CC]/15 text-[#00A8CC] border border-[#00A8CC]/30">
+              V5.1
+            </span>
           </h1>
           <p class="text-[11px] text-[#9CA3AF]">
-            Fotos 400×400 JPG (.zip) · Catálogo Quirúrgico &amp; Auditoría de Index
+            Fotos de equipamiento (Búsqueda + Editor 400×400 JPG) · Auditor de Catálogo
           </p>
         </div>
       </div>
 
-      <!-- Pestañas superiores compactas -->
-      <nav class="flex items-center gap-1.5 bg-[#121316] p-1 rounded-lg border border-[#2A2D36] self-start sm:self-auto">
-        <button id="nav-tab-images" type="button" onclick="switchToolTab('images')"
-          class="px-3 py-1.5 rounded-md text-xs font-medium bg-[#1F222A] text-white border border-[#343846] transition-all cursor-pointer">
-          <i class="fa-solid fa-image text-[#00A8CC] mr-1.5"></i>1. Fotos 400×400 JPG
+      <!-- Navegación de 2 pestañas -->
+      <nav class="flex items-center gap-1.5 bg-[#121316] p-1 rounded-xl border border-[#2A2D36] self-start sm:self-auto">
+        <button id="nav-tab-equipment" type="button" onclick="switchToolTab('equipment')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#1F222A] text-white border border-[#343846] transition-all cursor-pointer">
+          <i class="fa-solid fa-images text-[#00A8CC] mr-1.5"></i>1. Fotos de equipamiento
         </button>
         <button id="nav-tab-catalog" type="button" onclick="switchToolTab('catalog')"
-          class="px-3 py-1.5 rounded-md text-xs font-medium text-[#9CA3AF] hover:text-white border border-transparent transition-all cursor-pointer">
-          <i class="fa-solid fa-wand-magic-sparkles text-[#8B5CF6] mr-1.5"></i>2. Catálogo &amp; Auditoría
+          class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#9CA3AF] hover:text-white border border-transparent transition-all cursor-pointer">
+          <i class="fa-solid fa-file-code text-[#8B5CF6] mr-1.5"></i>2. Auditor de Catálogo
         </button>
       </nav>
     </div>
   </header>
 
-  <!-- Toast discreto -->
-  <div id="toast-box" class="fixed bottom-4 right-4 z-50 hidden max-w-md bg-[#181A20] border border-[#2A2D36] text-white px-3.5 py-2.5 rounded-lg shadow-xl text-xs font-mono flex items-center gap-2">
+  <!-- Toast discreto unificado -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 hidden max-w-md bg-[#181A20] border border-[#2A2D36] text-white px-3.5 py-2.5 rounded-xl shadow-2xl text-xs font-mono flex items-center gap-2">
     <i id="toast-icon" class="fa-solid fa-circle-check text-[#00A8CC] shrink-0"></i>
     <span id="toast-text">Listo.</span>
   </div>
 
-  <!-- Modal Vista Previa en Vivo (Antes / Después) -->
+  <!-- Modal Vista Previa en Vivo (Antes / Después para Pestaña 2: Auditor de Catálogo) -->
   <div id="live-preview-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs flex flex-col p-3 sm:p-5">
     <div class="bg-[#181A20] border border-[#2A2D36] rounded-xl flex flex-col flex-1 overflow-hidden shadow-2xl">
       <div class="px-4 py-2.5 border-b border-[#2A2D36] flex items-center justify-between gap-2 bg-[#121316]">
@@ -95,22 +98,218 @@
     </div>
   </div>
 
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-6">
 
     <!-- =====================================================================
-         PESTAÑA 1: CONVERSOR MASIVO DE IMÁGENES A 400x400 JPG + ZIP
+         PESTAÑA 1: FOTOS DE EQUIPAMIENTO
+         (PASO 1: BUSCADOR & RENOMBRADOR -> PASO 2: EDITOR 400x400 JPG -> ZIP)
          ===================================================================== -->
-    <section id="panel-images" class="space-y-4">
-      <div class="bg-[#181A20] border border-[#2A2D36] rounded-xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#2A2D36] pb-3">
-          <div>
-            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
-              <i class="fa-solid fa-crop-simple text-[#00A8CC]"></i>
-              <span>Conversor de Imágenes a 400×400 JPG (100% calidad)</span>
-            </h2>
-            <p class="text-xs text-[#9CA3AF] mt-0.5">
-              Recorta simétricamente a <span class="font-mono text-white">1:1</span> (o encuadra completo sobre <span class="font-mono text-white">#FFFFFF</span>) y exporta a <span class="font-mono text-white">400×400 px .jpg</span> conservando su nombre.
+    <section id="panel-equipment" class="space-y-6">
+
+      <!-- PASO 1: BUSCADOR EXPRESS & CAPTURA POR PLANILLA -->
+      <div class="bg-[#181A20] border border-[#2A2D36] rounded-2xl p-4 sm:p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#2A2D36] pb-3.5">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-[#00A8CC]/15 border border-[#00A8CC]/40 text-[#00A8CC] font-mono text-xs font-bold">
+              PASO 1
+            </span>
+            <div>
+              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                <span>Buscador Express &amp; Selección de Fotos (Columna N)</span>
+              </h2>
+              <p class="text-xs text-[#9CA3AF]">
+                Buscá cada pedal, pegalo con <kbd class="px-1.5 py-0.5 rounded bg-[#121316] border border-[#2A2D36] font-mono text-[10px] text-[#00A8CC]">Ctrl+V</kbd> o arrastralo, y envialos al Editor 400×400 de abajo.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="renamer-excel-input" class="px-3.5 py-2 rounded-xl bg-[#252830] hover:bg-[#2F333D] border border-[#363A45] text-xs font-semibold text-white flex items-center gap-2 cursor-pointer transition-all">
+              <i class="fa-solid fa-file-excel text-emerald-400"></i>
+              <span id="renamer-loaded-file-label">Cargar Excel / CSV</span>
+            </label>
+            <input type="file" id="renamer-excel-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleRenamerSpreadsheetUpload(event)">
+
+            <button id="btn-send-to-400" type="button" onclick="sendCapturedTo400Converter()" disabled
+              class="px-4 py-2 rounded-xl bg-[#00A8CC] hover:bg-[#0092b3] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-white flex items-center gap-2 shadow-md transition-all cursor-pointer">
+              <i class="fa-solid fa-arrow-down"></i>
+              <span>Enviar al Editor 400×400 (<span id="renamer-send400-count">0</span>)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Zona Inicial de Carga de Planilla -->
+        <div id="renamer-empty-dropzone"
+          ondragover="handleZoneDragOver(event, 'renamer-empty-dropzone')"
+          ondragleave="handleZoneDragLeave(event, 'renamer-empty-dropzone')"
+          ondrop="handleRenamerSpreadsheetDrop(event)"
+          class="bg-[#121316]/70 border-2 border-dashed border-[#2A2D36] hover:border-[#00A8CC] rounded-2xl p-7 text-center transition-all">
+          <div class="max-w-lg mx-auto space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-[#181A20] border border-[#2A2D36] mx-auto flex items-center justify-center text-[#00A8CC] text-xl">
+              <i class="fa-solid fa-table-list"></i>
+            </div>
+            <h3 class="text-base font-bold text-white">Arrastrá tu archivo <span class="text-[#00A8CC]">.xlsx</span> o <span class="text-[#00A8CC]">.csv</span> acá para buscar fotos</h3>
+            <p class="text-xs text-[#9CA3AF] leading-relaxed">
+              Lee automáticamente <strong>Marca (Col B)</strong>, <strong>Nombre del Pedal (Col C)</strong> y el nombre exacto de archivo en <strong>Ruta Imagen (Col N)</strong>.
             </p>
+            <div class="pt-1">
+              <label for="renamer-excel-input" class="px-4 py-2.5 rounded-xl bg-[#181A20] hover:bg-[#252830] border border-[#2A2D36] hover:border-[#00A8CC] text-xs font-bold text-[#00A8CC] inline-flex items-center gap-2 cursor-pointer transition-all">
+                <i class="fa-solid fa-folder-open"></i>
+                Seleccionar planilla (.xlsx / .csv)
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Workspace Activo del Buscador (oculto hasta cargar planilla) -->
+        <div id="renamer-workspace-container" class="hidden space-y-4">
+          <!-- Barra de Progreso y Opciones de Búsqueda -->
+          <div class="bg-[#121316] border border-[#2A2D36] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-[#9CA3AF]">Progreso de captura</span>
+                <span id="renamer-progress-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">0 / 0 listos</span>
+              </div>
+              <div class="w-56 sm:w-72 h-2 bg-[#181A20] rounded-full overflow-hidden border border-[#2A2D36]">
+                <div id="renamer-progress-bar" class="h-full bg-gradient-to-r from-[#00A8CC] to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-xs text-[#9CA3AF] font-mono">Sufijo Google:</label>
+              <input type="text" id="renamer-search-suffix-input" value="pedal" placeholder="ej. pedal white background" class="bg-[#181A20] border border-[#2A2D36] focus:border-[#00A8CC] rounded-lg px-2.5 py-1 text-xs text-white font-mono focus:outline-none w-40">
+              <label class="inline-flex items-center gap-1.5 text-xs text-[#D1D5DB] bg-[#181A20] border border-[#2A2D36] px-2.5 py-1 rounded-lg cursor-pointer select-none">
+                <input type="checkbox" id="renamer-auto-advance-check" checked class="accent-[#00A8CC] rounded">
+                <span>Avanzar automático al pegar</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Tarjeta Focus + Cola lateral -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Panel izquierdo: Pedal Actual + Dropzone de Pegado -->
+            <div class="lg:col-span-7 bg-[#121316] border border-[#00A8CC]/40 rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span id="renamer-active-index-pill" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#00A8CC] text-[#121316]">#1</span>
+                    <span id="renamer-active-brand" class="text-xs font-mono uppercase tracking-wider text-[#9CA3AF]">BOSS</span>
+                    <span id="renamer-active-category" class="text-xs text-[#9CA3AF]">• Saturación &amp; ganancia</span>
+                  </div>
+                  <h3 id="renamer-active-name" class="text-lg sm:text-xl font-extrabold text-white tracking-tight">BD-2 Blues Driver</h3>
+                  <div class="flex items-center gap-2 pt-0.5">
+                    <span class="text-xs text-[#9CA3AF]">Nombre destino (Col N):</span>
+                    <code id="renamer-active-filename" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#181A20] text-emerald-400 border border-[#2A2D36]">boss-bd2.jpg</code>
+                    <button type="button" onclick="copyRenamerTargetFilename()" title="Copiar nombre de archivo" class="p-1 rounded bg-[#181A20] hover:bg-[#252830] text-[#9CA3AF] hover:text-white border border-[#2A2D36] text-xs cursor-pointer">
+                      <i class="fa-regular fa-copy"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Botones Búsqueda Express -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <button type="button" onclick="openOfficialSiteSearch()" class="px-3 py-2 rounded-xl bg-[#F15A24] hover:bg-[#d94d1a] text-xs font-bold text-white flex items-center gap-1.5 shadow transition-all cursor-pointer">
+                    <i class="fa-solid fa-globe"></i>
+                    <span>Web Oficial</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-80"></i>
+                  </button>
+                  <button type="button" onclick="openGoogleImageSearch()" class="px-3 py-2 rounded-xl bg-[#00A8CC] hover:bg-[#0092b3] text-xs font-bold text-white flex items-center gap-1.5 shadow transition-all cursor-pointer">
+                    <i class="fa-brands fa-google"></i>
+                    <span>Google Imágenes</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-80"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Zona de Captura: Ctrl+V / Drag & Drop / Selección Manual -->
+              <div id="renamer-image-paste-zone"
+                ondragover="handleZoneDragOver(event, 'renamer-image-paste-zone')"
+                ondragleave="handleZoneDragLeave(event, 'renamer-image-paste-zone')"
+                ondrop="handleRenamerImageZoneDrop(event)"
+                class="relative flex-1 min-h-[220px] rounded-xl bg-[#181A20] border-2 border-dashed border-[#2A2D36] hover:border-[#00A8CC]/70 flex flex-col items-center justify-center p-5 text-center transition-all">
+                <!-- Estado vacío -->
+                <div id="renamer-paste-placeholder" class="space-y-2.5 max-w-sm">
+                  <div class="w-10 h-10 rounded-xl bg-[#121316] border border-[#2A2D36] mx-auto flex items-center justify-center text-[#00A8CC] text-lg">
+                    <i class="fa-regular fa-paste"></i>
+                  </div>
+                  <p class="text-xs sm:text-sm font-bold text-white">Pegá la imagen con <kbd class="px-1.5 py-0.5 rounded bg-[#252830] border border-[#363A45] font-mono text-xs text-[#00A8CC]">Ctrl + V</kbd> o arrastrala acá</p>
+                  <p class="text-[11px] text-[#9CA3AF]">En la página oficial o Google Imágenes hacé <strong>clic derecho → Copiar imagen</strong> y volvé acá para pegarla.</p>
+                  <div class="pt-1">
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121316] hover:bg-[#252830] border border-[#2A2D36] text-xs font-semibold text-[#D1D5DB] cursor-pointer transition-all">
+                      <i class="fa-solid fa-upload text-[#00A8CC]"></i>
+                      <span>O elegí un archivo de tu PC</span>
+                      <input type="file" accept="image/*" class="hidden" onchange="handleRenamerManualImageFile(event)">
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Vista previa cargada -->
+                <div id="renamer-preview-wrapper" class="hidden w-full flex flex-col items-center space-y-2.5">
+                  <div class="bg-white rounded-xl p-2.5 shadow-inner flex items-center justify-center max-h-44">
+                    <img id="renamer-active-preview-img" src="" alt="Vista previa del pedal" class="max-h-36 w-auto object-contain">
+                  </div>
+                  <div id="renamer-preview-meta" class="text-[11px] font-mono text-emerald-400"></div>
+                  <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button type="button" onclick="sendSingleCurrentTo400()" class="px-3 py-1.5 rounded-lg bg-[#00A8CC] hover:bg-[#0092b3] text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer">
+                      <i class="fa-solid fa-arrow-down"></i> Enviar esta al Editor 400×400
+                    </button>
+                    <button id="btn-send-all-inline" type="button" onclick="sendCapturedTo400Converter()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer">
+                      <i class="fa-solid fa-layer-group"></i> Enviar todas (<span id="renamer-send-all-inline-count">0</span>)
+                    </button>
+                    <button type="button" onclick="clearRenamerCurrentImage()" class="px-3 py-1.5 rounded-lg bg-[#252830] hover:bg-red-950/70 border border-[#363A45] hover:border-red-500/50 text-xs font-semibold text-[#9CA3AF] hover:text-red-300 flex items-center gap-1.5 cursor-pointer">
+                      <i class="fa-solid fa-trash-can"></i> Quitar
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Navegación Anterior / Siguiente -->
+              <div class="flex items-center justify-between pt-1">
+                <button type="button" onclick="selectRenamerPrevPedal()" class="px-3.5 py-1.5 rounded-lg bg-[#181A20] hover:bg-[#252830] border border-[#2A2D36] text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer">
+                  <i class="fa-solid fa-chevron-left"></i> Anterior
+                </button>
+                <button type="button" onclick="jumpRenamerToNextPending()" class="px-3.5 py-1.5 rounded-lg bg-[#252830] hover:bg-[#2F333D] border border-[#363A45] text-xs font-semibold text-[#00A8CC] flex items-center gap-1.5 cursor-pointer">
+                  <i class="fa-solid fa-forward-step"></i> Próximo pendiente
+                </button>
+                <button type="button" onclick="selectRenamerNextPedal()" class="px-3.5 py-1.5 rounded-lg bg-[#181A20] hover:bg-[#252830] border border-[#2A2D36] text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer">
+                  Siguiente <i class="fa-solid fa-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel derecho: Cola / Lista de Pedales -->
+            <div class="lg:col-span-5 bg-[#121316] border border-[#2A2D36] rounded-xl p-3.5 sm:p-4 flex flex-col h-[450px]">
+              <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[#2A2D36]">
+                <div class="flex items-center gap-1">
+                  <button id="renamer-filter-all" type="button" onclick="setRenamerListFilter('ALL')" class="px-2 py-1 rounded-lg text-xs font-bold bg-[#00A8CC] text-[#121316] cursor-pointer">Todos</button>
+                  <button id="renamer-filter-pending" type="button" onclick="setRenamerListFilter('PENDING')" class="px-2 py-1 rounded-lg text-xs font-semibold bg-[#181A20] text-[#9CA3AF] hover:text-white cursor-pointer">Pendientes</button>
+                  <button id="renamer-filter-done" type="button" onclick="setRenamerListFilter('DONE')" class="px-2 py-1 rounded-lg text-xs font-semibold bg-[#181A20] text-[#9CA3AF] hover:text-white cursor-pointer">Listos</button>
+                </div>
+                <input type="text" id="renamer-list-search-input" oninput="renderRenamerPedalList()" placeholder="Filtrar modelo..." class="bg-[#181A20] border border-[#2A2D36] rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#00A8CC] w-32 sm:w-40">
+              </div>
+
+              <!-- Lista scrolleable -->
+              <div id="renamer-pedal-queue-list" class="flex-1 overflow-y-auto divide-y divide-[#2A2D36]/60 mt-2 pr-1 space-y-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 2: EDITOR DE IMÁGENES 400x400 JPG + MÁRGENES + DESCARGA ZIP -->
+      <div id="editor-400-section" class="bg-[#181A20] border border-[#2A2D36] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#2A2D36] pb-3.5">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-[#F15A24]/15 border border-[#F15A24]/40 text-[#F15A24] font-mono text-xs font-bold">
+              PASO 2
+            </span>
+            <div>
+              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                <span>Editor 400×400 JPG con Márgenes &amp; Descarga ZIP</span>
+              </h2>
+              <p class="text-xs text-[#9CA3AF]">
+                Ajustá recorte/encuadre y margen interno sobre fondo <span class="font-mono text-white">#FFFFFF</span>, revisá nombres y descargá todas juntas en <span class="font-mono text-white">.zip</span>.
+              </p>
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -138,41 +337,38 @@
               Limpiar
             </button>
             <button id="btn-download-zip" type="button" onclick="downloadImagesZip()" disabled
-              class="px-3 py-1.5 rounded-lg bg-[#1F222A] hover:bg-[#272B35] disabled:opacity-40 text-white border border-[#00A8CC]/50 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
-              <i class="fa-solid fa-file-zipper text-[#00A8CC]"></i>
+              class="px-4 py-1.5 rounded-lg bg-[#F15A24] hover:bg-[#d94d1a] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer transition-colors">
+              <i class="fa-solid fa-file-zipper"></i>
               <span>Descargar ZIP (<span id="zip-count-badge">0</span>)</span>
             </button>
           </div>
         </div>
 
-        <!-- Dropzone Imágenes -->
+        <!-- Dropzone directo para imágenes sueltas -->
         <div id="dropzone-images"
           ondragover="handleZoneDragOver(event, 'dropzone-images')"
           ondragleave="handleZoneDragLeave(event, 'dropzone-images')"
           ondrop="handleImagesDrop(event)"
-          class="border border-dashed border-[#2A2D36] hover:border-[#00A8CC]/60 rounded-xl p-5 text-center bg-[#121316]/60 transition-all">
+          class="border border-dashed border-[#2A2D36] hover:border-[#00A8CC]/60 rounded-xl p-4 text-center bg-[#121316]/60 transition-all">
           <input type="file" id="input-images-files" accept="image/*" multiple class="hidden" onchange="handleImagesInput(event)">
-          <i class="fa-solid fa-cloud-arrow-up text-xl text-[#00A8CC] mb-1.5"></i>
-          <p class="text-xs text-white font-medium">
-            Arrastrá tus imágenes de pedales o fuentes acá (PNG, WEBP, JPG, AVIF)
+          <p class="text-xs text-[#9CA3AF]">
+            Las fotos enviadas desde el Paso 1 aparecen acá automáticamente. También podés arrastrar imágenes desde tu PC o
+            <button type="button" onclick="document.getElementById('input-images-files').click()"
+              class="text-[#00A8CC] hover:underline font-semibold cursor-pointer">
+              seleccionar archivos manualmente
+            </button>.
           </p>
-          <p class="text-[11px] text-[#9CA3AF] mt-0.5">
-            Se conserva automáticamente el nombre base del archivo cargado con extensión <span class="font-mono text-white">.jpg</span>.
-          </p>
-          <button type="button" onclick="document.getElementById('input-images-files').click()"
-            class="mt-2.5 px-3 py-1.5 rounded-lg bg-[#181A20] hover:bg-[#22252E] text-[#00A8CC] border border-[#2A2D36] text-xs font-medium cursor-pointer transition-colors">
-            <i class="fa-solid fa-folder-open mr-1.5"></i>Seleccionar imágenes
-          </button>
         </div>
 
-        <!-- Grilla de miniaturas -->
+        <!-- Grilla de miniaturas editables -->
         <div id="images-preview-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
         </div>
       </div>
+
     </section>
 
     <!-- =====================================================================
-         PESTAÑA 2: CATÁLOGO QUIRÚRGICO & AUDITORÍA INTEGRAL (TODO DE UN SAQUE)
+         PESTAÑA 2: AUDITOR DE CATÁLOGO (INTACTO AL TABLERO EXISTENTE)
          ===================================================================== -->
     <section id="panel-catalog" class="hidden space-y-4">
 
@@ -316,7 +512,7 @@
           </div>
         </div>
 
-        <!-- Opciones avanzadas plegables (para reglas individuales o modo de columnas) -->
+        <!-- Opciones avanzadas plegables -->
         <details class="bg-[#121316] border border-[#2A2D36] rounded-lg px-3.5 py-2 text-xs">
           <summary class="cursor-pointer text-[#9CA3AF] hover:text-white font-medium select-none flex items-center justify-between">
             <span><i class="fa-solid fa-sliders text-[#8B5CF6] mr-1.5"></i>Opciones de sincronización y reglas de saneamiento incluidas en "Aplicar todo"</span>
@@ -388,7 +584,7 @@
           </div>
         </div>
 
-        <!-- Panel unificado de resultados (Pre-vuelo + Diff de Catálogo) -->
+        <!-- Panel unificado de resultados -->
         <div id="preanalysis-output-box" class="bg-[#121316] border border-[#2A2D36] rounded-xl p-4 text-xs font-mono text-[#9CA3AF]">
           Cargá tu <span class="text-white">index</span> y tu planilla <span class="text-white">.xlsx</span> arriba, luego hacé clic en <span class="text-white font-semibold">1. Analizar</span>.
         </div>
@@ -400,10 +596,20 @@
 
   <script>
     // =========================================================================
-    // ESTADO GLOBAL DEL ESTUDIO UNIFICADO
+    // ESTADO GLOBAL DEL ESTUDIO (2 PESTAÑAS)
     // =========================================================================
+    let currentActiveToolTab = 'equipment';
+
+    // Pestaña 1 — Paso 1: Buscador Express & Renombrador
+    let renamerPedalsList = [];
+    let renamerActiveIdx = 0;
+    let renamerCurrentFilter = 'ALL';
+    let searchPopupRef = null;
+
+    // Pestaña 1 — Paso 2: Editor 400x400 JPG
     let processedImages = [];
 
+    // Pestaña 2: Catálogo Quirúrgico & Auditoría
     let indexRawText = '';
     let indexOriginalBaseName = 'index';
     let excelPedalsList = [];
@@ -412,7 +618,6 @@
 
     let analysisState = {
       hasRun: false,
-      // Pedales
       acmnDiffs: [],
       ioDiffs: [],
       newPedals: [],
@@ -420,14 +625,12 @@
       idWarnings: [],
       insertNewChoice: null,
       selectedNewIds: new Set(),
-      // Fuentes
       psDiffs: [],
       newPowerSupplies: [],
       removedPowerSupplies: [],
       psIdWarnings: [],
       insertNewPsChoice: null,
       selectedNewPsIds: new Set(),
-      // Auditoría técnica Pre-Vuelo
       codeFindings: []
     };
 
@@ -435,28 +638,164 @@
     let currentModalPreviewMode = 'before';
 
     // =========================================================================
+    // MAPA DE DOMINIOS OFICIALES PARA BÚSQUEDA EXPRESS
+    // =========================================================================
+    const BRAND_OFFICIAL_SITES = {
+      'boss': {
+        home: 'https://www.boss.info/global/',
+        searchUrl: (code) => `https://www.boss.info/global/search/?q=${encodeURIComponent(code)}`
+      },
+      'roland': {
+        home: 'https://www.roland.com/global/',
+        searchUrl: (code) => `https://www.roland.com/global/search/?q=${encodeURIComponent(code)}`
+      },
+      'strymon': {
+        home: 'https://www.strymon.net/',
+        searchUrl: (code, name) => `https://www.strymon.net/?s=${encodeURIComponent(name)}`
+      },
+      'chase bliss': {
+        home: 'https://www.chasebliss.com/',
+        searchUrl: (code, name) => `https://www.chasebliss.com/search?q=${encodeURIComponent(name)}`
+      },
+      'chase bliss audio': {
+        home: 'https://www.chasebliss.com/',
+        searchUrl: (code, name) => `https://www.chasebliss.com/search?q=${encodeURIComponent(name)}`
+      },
+      'electro-harmonix': {
+        home: 'https://www.ehx.com/',
+        searchUrl: (code, name) => `https://www.ehx.com/?s=${encodeURIComponent(name)}`
+      },
+      'ehx': {
+        home: 'https://www.ehx.com/',
+        searchUrl: (code, name) => `https://www.ehx.com/?s=${encodeURIComponent(name)}`
+      },
+      'mxr': {
+        home: 'https://www.jimdunlop.com/products/electronics/mxr/',
+        searchUrl: (code, name) => `https://www.jimdunlop.com/search.php?search_query=${encodeURIComponent('MXR ' + name)}`
+      },
+      'dunlop': {
+        home: 'https://www.jimdunlop.com/',
+        searchUrl: (code, name) => `https://www.jimdunlop.com/search.php?search_query=${encodeURIComponent(name)}`
+      },
+      'walrus audio': {
+        home: 'https://www.walrusaudio.com/',
+        searchUrl: (code, name) => `https://www.walrusaudio.com/search?q=${encodeURIComponent(name)}`
+      },
+      'eventide': {
+        home: 'https://www.eventideaudio.com/pedals/',
+        searchUrl: (code, name) => `https://www.eventideaudio.com/?s=${encodeURIComponent(name)}`
+      },
+      'keeley': {
+        home: 'https://robertkeeley.com/',
+        searchUrl: (code, name) => `https://robertkeeley.com/?s=${encodeURIComponent(name)}`
+      },
+      'keeley electronics': {
+        home: 'https://robertkeeley.com/',
+        searchUrl: (code, name) => `https://robertkeeley.com/?s=${encodeURIComponent(name)}`
+      },
+      'jhs': {
+        home: 'https://jhspedals.info/',
+        searchUrl: (code, name) => `https://jhspedals.info/search?q=${encodeURIComponent(name)}`
+      },
+      'jhs pedals': {
+        home: 'https://jhspedals.info/',
+        searchUrl: (code, name) => `https://jhspedals.info/search?q=${encodeURIComponent(name)}`
+      },
+      'tc electronic': {
+        home: 'https://www.tcelectronic.com/',
+        searchUrl: (code) => `https://www.tcelectronic.com/search.html?q=${encodeURIComponent(code)}`
+      },
+      'death by audio': {
+        home: 'https://deathbyaudio.com/',
+        searchUrl: (code, name) => `https://deathbyaudio.com/search?q=${encodeURIComponent(name)}`
+      },
+      'earthquaker devices': {
+        home: 'https://www.earthquakerdevices.com/',
+        searchUrl: (code, name) => `https://www.earthquakerdevices.com/search?q=${encodeURIComponent(name)}`
+      },
+      'eqd': {
+        home: 'https://www.earthquakerdevices.com/',
+        searchUrl: (code, name) => `https://www.earthquakerdevices.com/search?q=${encodeURIComponent(name)}`
+      },
+      'line 6': {
+        home: 'https://line6.com/',
+        searchUrl: (code) => `https://line6.com/search/?q=${encodeURIComponent(code)}`
+      },
+      'source audio': {
+        home: 'https://www.sourceaudio.net/',
+        searchUrl: (code, name) => `https://www.sourceaudio.net/apps/search?q=${encodeURIComponent(name)}`
+      },
+      'empress': {
+        home: 'https://empresseffects.com/',
+        searchUrl: (code, name) => `https://empresseffects.com/search?q=${encodeURIComponent(name)}`
+      },
+      'empress effects': {
+        home: 'https://empresseffects.com/',
+        searchUrl: (code, name) => `https://empresseffects.com/search?q=${encodeURIComponent(name)}`
+      },
+      'universal audio': {
+        home: 'https://www.uaudio.com/guitar-pedals.html',
+        searchUrl: (code, name) => `https://www.uaudio.com/catalogsearch/result/?q=${encodeURIComponent(name)}`
+      },
+      'uafx': {
+        home: 'https://www.uaudio.com/guitar-pedals.html',
+        searchUrl: (code, name) => `https://www.uaudio.com/catalogsearch/result/?q=${encodeURIComponent(name)}`
+      },
+      'meris': {
+        home: 'https://www.meris.us/',
+        searchUrl: (code, name) => `https://www.meris.us/?s=${encodeURIComponent(name)}`
+      },
+      'red panda': {
+        home: 'https://www.redpandalab.com/',
+        searchUrl: (code, name) => `https://www.redpandalab.com/search?q=${encodeURIComponent(name)}`
+      },
+      'old blood noise endeavors': {
+        home: 'https://oldbloodnoise.com/',
+        searchUrl: (code, name) => `https://oldbloodnoise.com/search?q=${encodeURIComponent(name)}`
+      },
+      'obne': {
+        home: 'https://oldbloodnoise.com/',
+        searchUrl: (code, name) => `https://oldbloodnoise.com/search?q=${encodeURIComponent(name)}`
+      },
+      'wampler': {
+        home: 'https://www.wamplerpedals.com/',
+        searchUrl: (code, name) => `https://www.wamplerpedals.com/?s=${encodeURIComponent(name)}`
+      },
+      'xotic': {
+        home: 'https://xotic.us/',
+        searchUrl: (code, name) => `https://xotic.us/?s=${encodeURIComponent(name)}`
+      },
+      'ibanez': {
+        home: 'https://www.ibanez.com/usa/products/effects/',
+        searchUrl: (code) => `https://www.ibanez.com/usa/search/?q=${encodeURIComponent(code)}`
+      },
+      'digitech': {
+        home: 'https://digitech.com/',
+        searchUrl: (code, name) => `https://digitech.com/?s=${encodeURIComponent(name)}`
+      }
+    };
+
+    // =========================================================================
     // NAVEGACIÓN Y UTILIDADES UI
     // =========================================================================
     function switchToolTab(tab) {
-      const pImg = document.getElementById('panel-images');
-      const pCat = document.getElementById('panel-catalog');
-      const bImg = document.getElementById('nav-tab-images');
-      const bCat = document.getElementById('nav-tab-catalog');
+      currentActiveToolTab = tab;
+      const panels = {
+        equipment: document.getElementById('panel-equipment'),
+        catalog: document.getElementById('panel-catalog')
+      };
+      const buttons = {
+        equipment: document.getElementById('nav-tab-equipment'),
+        catalog: document.getElementById('nav-tab-catalog')
+      };
 
-      const activeCls = 'px-3 py-1.5 rounded-md text-xs font-medium bg-[#1F222A] text-white border border-[#343846] transition-all cursor-pointer';
-      const inactiveCls = 'px-3 py-1.5 rounded-md text-xs font-medium text-[#9CA3AF] hover:text-white border border-transparent transition-all cursor-pointer';
+      const activeCls = 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#1F222A] text-white border border-[#343846] transition-all cursor-pointer';
+      const inactiveCls = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#9CA3AF] hover:text-white border border-transparent transition-all cursor-pointer';
 
-      if (tab === 'images') {
-        pImg.classList.remove('hidden');
-        pCat.classList.add('hidden');
-        bImg.className = activeCls;
-        bCat.className = inactiveCls;
-      } else {
-        pCat.classList.remove('hidden');
-        pImg.classList.add('hidden');
-        bCat.className = activeCls;
-        bImg.className = inactiveCls;
-      }
+      Object.keys(panels).forEach(key => {
+        if (panels[key]) panels[key].classList.toggle('hidden', key !== tab);
+        if (buttons[key]) buttons[key].className = key === tab ? activeCls : inactiveCls;
+      });
     }
 
     function showToast(msg, isError = false) {
@@ -467,7 +806,7 @@
       text.textContent = msg;
       box.className = `fixed bottom-4 right-4 z-50 max-w-md bg-[#181A20] border ${
         isError ? 'border-[#F15A24]/60 text-[#F15A24]' : 'border-[#2A2D36] text-white'
-      } px-3.5 py-2.5 rounded-lg shadow-xl text-xs font-mono flex items-center gap-2`;
+      } px-3.5 py-2.5 rounded-xl shadow-2xl text-xs font-mono flex items-center gap-2`;
       icon.className = isError
         ? 'fa-solid fa-triangle-exclamation text-[#F15A24] shrink-0'
         : 'fa-solid fa-circle-check text-[#00A8CC] shrink-0';
@@ -506,7 +845,410 @@
     }
 
     // =========================================================================
-    // PESTAÑA 1: CONVERSOR A 400x400 JPG (100% CALIDAD, DEFAULT 0px MARGEN)
+    // PESTAÑA 1 — PASO 1: BUSCADOR EXPRESS & CAPTURA POR PLANILLA
+    // =========================================================================
+    function handleRenamerSpreadsheetDrop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('renamer-empty-dropzone')?.classList.remove('dropzone-active');
+      if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
+        parseRenamerSpreadsheetFile(e.dataTransfer.files[0]);
+      }
+    }
+
+    function handleRenamerSpreadsheetUpload(e) {
+      if (e.target?.files && e.target.files.length > 0) {
+        parseRenamerSpreadsheetFile(e.target.files[0]);
+      }
+    }
+
+    function parseRenamerSpreadsheetFile(file) {
+      if (typeof XLSX === 'undefined') {
+        showToast('La librería de Excel (SheetJS) no terminó de cargar.', true);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const buffer = evt.target.result;
+          let workbook;
+          try {
+            workbook = XLSX.read(new Uint8Array(buffer), { type: 'array' });
+          } catch (e1) {
+            let binary = '';
+            const bytes = new Uint8Array(buffer);
+            for (let i = 0; i < bytes.byteLength; i++) {
+              binary += String.fromCharCode(bytes[i]);
+            }
+            workbook = XLSX.read(binary, { type: 'binary' });
+          }
+
+          const sheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('pedal') || n.toLowerCase().includes('boss')) || workbook.SheetNames[0];
+          const sheet = workbook.Sheets[sheetName];
+          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+          if (rows.length < 2) {
+            showToast('La planilla está vacía o no tiene filas de datos.', true);
+            return;
+          }
+
+          const headers = rows[0].map(h => String(h).trim().toLowerCase());
+          const idxId = headers.findIndex(h => h === 'id' || h.includes('código'));
+          const idxBrand = headers.findIndex(h => h === 'marca' || h === 'brand');
+          const idxName = headers.findIndex(h => h.includes('nombre') || h === 'modelo' || h === 'name');
+          const idxCat = headers.findIndex(h => h.includes('categoria_es') || h === 'categoria');
+          const idxImg = headers.findIndex(h => h.includes('ruta imagen') || h.includes('imagen') || h === 'imageurl');
+
+          const colId = idxId >= 0 ? idxId : 0;
+          const colBrand = idxBrand >= 0 ? idxBrand : 1;
+          const colName = idxName >= 0 ? idxName : 2;
+          const colCat = idxCat >= 0 ? idxCat : 3;
+          const colImg = idxImg >= 0 ? idxImg : 13;
+
+          const parsed = [];
+          for (let r = 1; r < rows.length; r++) {
+            const row = rows[r];
+            const rawName = String(row[colName] || '').trim();
+            const rawId = String(row[colId] || '').trim();
+            if (!rawName && !rawId) continue;
+
+            const brand = String(row[colBrand] || 'Boss').trim();
+            const category = String(row[colCat] || '').trim();
+            const rawPath = String(row[colImg] || '').trim();
+
+            let targetFilename = '';
+            if (rawPath) {
+              const parts = rawPath.split('/');
+              targetFilename = parts[parts.length - 1].trim();
+            } else if (rawId) {
+              targetFilename = `${rawId}.jpg`;
+            } else {
+              targetFilename = `pedal-${r}.jpg`;
+            }
+
+            parsed.push({
+              index: parsed.length,
+              id: rawId || `row-${r}`,
+              brand,
+              name: rawName || rawId,
+              category,
+              targetPath: rawPath || `assets/img/pedales/${targetFilename}`,
+              targetFilename,
+              blob: null,
+              previewUrl: null,
+              width: 0,
+              height: 0
+            });
+          }
+
+          if (parsed.length === 0) {
+            showToast('No se encontraron pedales válidos en la hoja.', true);
+            return;
+          }
+
+          renamerPedalsList = parsed;
+          renamerActiveIdx = 0;
+          document.getElementById('renamer-loaded-file-label').textContent = `${file.name} (${renamerPedalsList.length})`;
+          document.getElementById('renamer-empty-dropzone').classList.add('hidden');
+          document.getElementById('renamer-workspace-container').classList.remove('hidden');
+
+          updateRenamerProgressUI();
+          renderRenamerActivePedal();
+          renderRenamerPedalList();
+          showToast(`Se cargaron ${renamerPedalsList.length} pedales desde "${sheetName}".`);
+        } catch (err) {
+          showToast(`Error al leer "${file.name}": ${err.message || 'formato no soportado'}`, true);
+        }
+      };
+      reader.onerror = function() {
+        showToast('No se pudo abrir el archivo desde el disco.', true);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function openOfficialSiteSearch() {
+      if (!renamerPedalsList.length) return;
+      const p = renamerPedalsList[renamerActiveIdx];
+      const brandKey = p.brand.trim().toLowerCase();
+      const brandConfig = BRAND_OFFICIAL_SITES[brandKey];
+      const modelCode = p.name.split(' ')[0].trim();
+      let url = '';
+
+      if (brandConfig && typeof brandConfig.searchUrl === 'function') {
+        url = brandConfig.searchUrl(modelCode, p.name);
+      } else if (brandConfig && brandConfig.home) {
+        url = brandConfig.home;
+      } else {
+        url = `https://www.google.com/search?q=${encodeURIComponent(`${p.brand} ${p.name} official site`)}`;
+      }
+
+      const width = Math.min(1020, Math.floor(window.screen.availWidth * 0.56));
+      const height = Math.floor(window.screen.availHeight * 0.88);
+      const left = Math.max(0, window.screen.availWidth - width);
+      searchPopupRef = window.open(url, 'MPR_OfficialSite', `width=${width},height=${height},left=${left},top=40,resizable=yes,scrollbars=yes`);
+    }
+
+    function openGoogleImageSearch() {
+      if (!renamerPedalsList.length) return;
+      const p = renamerPedalsList[renamerActiveIdx];
+      const suffix = document.getElementById('renamer-search-suffix-input').value.trim();
+      const query = encodeURIComponent(`${p.brand} ${p.name} ${suffix}`.trim());
+      const url = `https://www.google.com/search?tbm=isch&q=${query}`;
+
+      const width = Math.min(920, Math.floor(window.screen.availWidth * 0.52));
+      const height = Math.floor(window.screen.availHeight * 0.88);
+      const left = Math.max(0, window.screen.availWidth - width);
+      searchPopupRef = window.open(url, 'MPR_ImageSearch', `width=${width},height=${height},left=${left},top=40,resizable=yes,scrollbars=yes`);
+    }
+
+    // Captura global de Ctrl+V cuando está activa la Pestaña 1
+    window.addEventListener('paste', function(e) {
+      if (currentActiveToolTab !== 'equipment' || !renamerPedalsList.length) return;
+      if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+        return;
+      }
+
+      const items = (e.clipboardData || e.originalEvent?.clipboardData)?.items;
+      if (!items) return;
+
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf('image') !== -1) {
+          e.preventDefault();
+          const file = items[i].getAsFile();
+          if (file) assignRenamerImageBlobToActive(file);
+          return;
+        }
+      }
+      showToast('El portapapeles no contiene una imagen. Usá "Copiar imagen" sobre la foto.', true);
+    });
+
+    function handleRenamerImageZoneDrop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('renamer-image-paste-zone')?.classList.remove('dropzone-active');
+      if (!renamerPedalsList.length) return;
+
+      if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
+        const file = e.dataTransfer.files[0];
+        if (file.type.startsWith('image/')) {
+          assignRenamerImageBlobToActive(file);
+          return;
+        }
+      }
+      showToast('Soltá un archivo de imagen válido o usá Copiar imagen + Ctrl+V.', true);
+    }
+
+    function handleRenamerManualImageFile(e) {
+      if (e.target?.files && e.target.files.length > 0) {
+        assignRenamerImageBlobToActive(e.target.files[0]);
+        e.target.value = '';
+      }
+    }
+
+    function assignRenamerImageBlobToActive(blob) {
+      const p = renamerPedalsList[renamerActiveIdx];
+      if (!p) return;
+
+      if (p.previewUrl) URL.revokeObjectURL(p.previewUrl);
+      const url = URL.createObjectURL(blob);
+
+      const img = new Image();
+      img.onload = function() {
+        p.blob = blob;
+        p.previewUrl = url;
+        p.width = img.naturalWidth;
+        p.height = img.naturalHeight;
+
+        updateRenamerProgressUI();
+        renderRenamerActivePedal();
+        renderRenamerPedalList();
+        showToast(`Seleccionada: ${p.targetFilename} (${p.width}×${p.height} px)`);
+
+        if (document.getElementById('renamer-auto-advance-check').checked) {
+          const nextPending = renamerPedalsList.findIndex((item, idx) => idx > renamerActiveIdx && !item.blob);
+          if (nextPending !== -1) {
+            setTimeout(() => {
+              renamerActiveIdx = nextPending;
+              renderRenamerActivePedal();
+              renderRenamerPedalList();
+            }, 350);
+          }
+        }
+      };
+      img.onerror = function() {
+        URL.revokeObjectURL(url);
+        showToast('No se pudo leer esa imagen.', true);
+      };
+      img.src = url;
+    }
+
+    function clearRenamerCurrentImage() {
+      const p = renamerPedalsList[renamerActiveIdx];
+      if (!p || !p.blob) return;
+      if (p.previewUrl) URL.revokeObjectURL(p.previewUrl);
+      p.blob = null;
+      p.previewUrl = null;
+      p.width = 0;
+      p.height = 0;
+      updateRenamerProgressUI();
+      renderRenamerActivePedal();
+      renderRenamerPedalList();
+    }
+
+    // Envía todas las fotos seleccionadas en el Paso 1 al Editor 400x400 (Paso 2)
+    async function sendCapturedTo400Converter() {
+      const ready = renamerPedalsList.filter(p => p.blob);
+      if (!ready.length) return;
+
+      const files = ready.map(p => new File([p.blob], p.targetFilename, { type: p.blob.type || 'image/jpeg' }));
+      const baseNames = ready.map(p => p.targetFilename);
+
+      await addImageFiles(files, baseNames);
+      document.getElementById('editor-400-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Envía solo la foto activa actual al Editor 400x400 (Paso 2)
+    async function sendSingleCurrentTo400() {
+      const p = renamerPedalsList[renamerActiveIdx];
+      if (!p || !p.blob) return;
+      const file = new File([p.blob], p.targetFilename, { type: p.blob.type || 'image/jpeg' });
+      await addImageFiles([file], [p.targetFilename]);
+      document.getElementById('editor-400-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderRenamerActivePedal() {
+      if (!renamerPedalsList.length) return;
+      const p = renamerPedalsList[renamerActiveIdx];
+      document.getElementById('renamer-active-index-pill').textContent = `#${renamerActiveIdx + 1} / ${renamerPedalsList.length}`;
+      document.getElementById('renamer-active-brand').textContent = p.brand;
+      document.getElementById('renamer-active-category').textContent = p.category ? `• ${p.category}` : '';
+      document.getElementById('renamer-active-name').textContent = p.name;
+      document.getElementById('renamer-active-filename').textContent = p.targetFilename;
+
+      const placeholder = document.getElementById('renamer-paste-placeholder');
+      const previewWrap = document.getElementById('renamer-preview-wrapper');
+
+      if (p.blob && p.previewUrl) {
+        placeholder.classList.add('hidden');
+        previewWrap.classList.remove('hidden');
+        document.getElementById('renamer-active-preview-img').src = p.previewUrl;
+        const kb = Math.round(p.blob.size / 1024);
+        document.getElementById('renamer-preview-meta').textContent = `${p.width} × ${p.height} px • ${kb} KB • ${p.targetFilename}`;
+      } else {
+        placeholder.classList.remove('hidden');
+        previewWrap.classList.add('hidden');
+        document.getElementById('renamer-active-preview-img').src = '';
+      }
+    }
+
+    function renderRenamerPedalList() {
+      const container = document.getElementById('renamer-pedal-queue-list');
+      const q = document.getElementById('renamer-list-search-input').value.trim().toLowerCase();
+      container.innerHTML = '';
+
+      renamerPedalsList.forEach((p, idx) => {
+        if (renamerCurrentFilter === 'PENDING' && p.blob) return;
+        if (renamerCurrentFilter === 'DONE' && !p.blob) return;
+        if (q && !p.name.toLowerCase().includes(q) && !p.brand.toLowerCase().includes(q) && !p.targetFilename.toLowerCase().includes(q)) return;
+
+        const isSelected = idx === renamerActiveIdx;
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.onclick = () => {
+          renamerActiveIdx = idx;
+          renderRenamerActivePedal();
+          renderRenamerPedalList();
+        };
+        row.className = `w-full text-left px-3 py-2 rounded-lg flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
+          isSelected ? 'bg-[#00A8CC]/15 border border-[#00A8CC]/50' : 'hover:bg-[#181A20] border border-transparent'
+        }`;
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-md text-[11px] font-mono font-bold flex items-center justify-center shrink-0 ${
+              p.blob ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-[#181A20] text-[#9CA3AF] border border-[#2A2D36]'
+            }">
+              ${p.blob ? '<i class="fa-solid fa-check"></i>' : idx + 1}
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(p.brand)} ${escapeHtml(p.name)}</div>
+              <div class="text-[11px] font-mono text-[#9CA3AF] truncate">${escapeHtml(p.targetFilename)}</div>
+            </div>
+          </div>
+          ${p.previewUrl ? `<img src="${p.previewUrl}" class="w-7 h-7 rounded object-contain bg-white p-0.5 shrink-0">` : '<span class="text-[10px] font-mono text-[#6B7280] shrink-0">Pendiente</span>'}
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function updateRenamerProgressUI() {
+      const total = renamerPedalsList.length;
+      const done = renamerPedalsList.filter(p => p.blob).length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('renamer-progress-badge').textContent = `${done} / ${total} listos`;
+      document.getElementById('renamer-progress-bar').style.width = `${pct}%`;
+      document.getElementById('renamer-send400-count').textContent = done;
+      const inlineCountEl = document.getElementById('renamer-send-all-inline-count');
+      if (inlineCountEl) inlineCountEl.textContent = done;
+      document.getElementById('btn-send-to-400').disabled = done === 0;
+    }
+
+    function setRenamerListFilter(filter) {
+      renamerCurrentFilter = filter;
+      ['ALL', 'PENDING', 'DONE'].forEach(f => {
+        const btn = document.getElementById(`renamer-filter-${f.toLowerCase()}`);
+        if (f === filter) {
+          btn.className = 'px-2 py-1 rounded-lg text-xs font-bold bg-[#00A8CC] text-[#121316] cursor-pointer';
+        } else {
+          btn.className = 'px-2 py-1 rounded-lg text-xs font-semibold bg-[#181A20] text-[#9CA3AF] hover:text-white cursor-pointer';
+        }
+      });
+      renderRenamerPedalList();
+    }
+
+    function selectRenamerPrevPedal() {
+      if (!renamerPedalsList.length) return;
+      renamerActiveIdx = (renamerActiveIdx - 1 + renamerPedalsList.length) % renamerPedalsList.length;
+      renderRenamerActivePedal();
+      renderRenamerPedalList();
+    }
+
+    function selectRenamerNextPedal() {
+      if (!renamerPedalsList.length) return;
+      renamerActiveIdx = (renamerActiveIdx + 1) % renamerPedalsList.length;
+      renderRenamerActivePedal();
+      renderRenamerPedalList();
+    }
+
+    function jumpRenamerToNextPending() {
+      if (!renamerPedalsList.length) return;
+      let idx = renamerPedalsList.findIndex((p, i) => i > renamerActiveIdx && !p.blob);
+      if (idx === -1) idx = renamerPedalsList.findIndex(p => !p.blob);
+      if (idx !== -1) {
+        renamerActiveIdx = idx;
+        renderRenamerActivePedal();
+        renderRenamerPedalList();
+      } else {
+        showToast('¡Todos los pedales ya tienen imagen seleccionada!');
+      }
+    }
+
+    function copyRenamerTargetFilename() {
+      if (!renamerPedalsList.length) return;
+      const text = renamerPedalsList[renamerActiveIdx].targetFilename;
+      const temp = document.createElement('input');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`Copiado: ${text}`);
+    }
+
+    // =========================================================================
+    // PESTAÑA 1 — PASO 2: EDITOR A 400x400 JPG (100% CALIDAD, MÁRGENES + ZIP)
     // =========================================================================
     function handleImagesDrop(e) {
       e.preventDefault();
@@ -522,20 +1264,30 @@
       e.target.value = '';
     }
 
-    async function addImageFiles(files) {
+    async function addImageFiles(files, customBaseNames = null) {
       const padding = Number(document.getElementById('jpg-padding-select')?.value ?? 0);
       const fitMode = document.getElementById('jpg-fit-mode-select')?.value || 'cover';
 
-      for (const file of files) {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
         try {
+          const baseName = slugifyFilename(customBaseNames?.[i] || file.name || 'pedal');
           const item = await convertSingleImageTo400Jpg(file, 1.0, padding, fitMode);
-          processedImages.push(item);
+          item.outputName = baseName;
+
+          // Si ya existe en el editor una foto con ese mismo nombre destino, la reemplaza limpiamente
+          const existingIdx = processedImages.findIndex(x => x.outputName === baseName);
+          if (existingIdx !== -1) {
+            processedImages[existingIdx] = item;
+          } else {
+            processedImages.push(item);
+          }
         } catch (err) {
           showToast(`No se pudo procesar ${file.name}`, true);
         }
       }
       renderImagesGrid();
-      showToast(`${files.length} imagen(es) convertidas a 400×400 JPG.`);
+      showToast(`${files.length} imagen(es) listas en el Editor 400×400 JPG.`);
     }
 
     function convertSingleImageTo400Jpg(file, quality = 1.0, padding = 0, fitMode = 'cover') {
@@ -564,7 +1316,6 @@
 
             let cropInfo = '1:1';
             if (fitMode === 'cover') {
-              // Recorte simétrico 1:1 centrado: elimina el sobrante por igual de ambos lados (horizontal o vertical)
               const side = Math.min(srcW, srcH);
               const sx = Math.round((srcW - side) / 2);
               const sy = Math.round((srcH - side) / 2);
@@ -579,7 +1330,6 @@
 
               ctx.drawImage(img, sx, sy, side, side, destX, destY, maxInner, maxInner);
             } else {
-              // Encuadre proporcional completo con fondo blanco
               const scale = Math.min(maxInner / srcW, maxInner / srcH);
               const drawW = Math.round(srcW * scale);
               const drawH = Math.round(srcH * scale);
@@ -598,8 +1348,8 @@
               resolve({
                 id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
                 fileRef: file,
-                originalName: file.name,
-                outputName: slugifyFilename(file.name),
+                originalName: file.name || 'pedal.jpg',
+                outputName: slugifyFilename(file.name || 'pedal'),
                 origDims: `${srcW}×${srcH}`,
                 cropInfo,
                 fitMode,
@@ -735,7 +1485,7 @@
     }
 
     // =========================================================================
-    // PESTAÑA 2: CARGA DE INDEX + EXCEL (.XLSX)
+    // PESTAÑA 2: AUDITOR DE CATÁLOGO (EXACTAMENTE IGUAL AL TABLERO EXISTENTE)
     // =========================================================================
     function handleIndexDrop(e) {
       e.preventDefault();
@@ -1006,7 +1756,7 @@
         box.innerHTML = 'Cargá tu <span class="text-white">index</span> y tu planilla <span class="text-white">.xlsx</span> arriba, luego hacé clic en <span class="text-white font-semibold">1. Analizar</span>.';
       }
 
-      showToast('Pestaña 2 limpiada.');
+      showToast('Auditor de Catálogo limpiado.');
     }
 
     // =========================================================================
@@ -1259,7 +2009,6 @@
     function runCodePreflightAudit(code) {
       const findings = [];
 
-      // 1. Sintaxis JS de bloques <script>
       const scriptBlocks = [...code.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
       scriptBlocks.forEach((m, idx) => {
         const src = m[1].trim();
@@ -1275,7 +2024,6 @@
         }
       });
 
-      // 2. Meta notranslate y sincronización lang
       if (!/name=["']google["']\s+content=["']notranslate["']/i.test(code)) {
         findings.push({
           severity: 'warn',
@@ -1284,7 +2032,6 @@
         });
       }
 
-      // 3. Diccionarios paralelos redundantes
       const parallelDicts = ['PEDAL_DESC_EN', 'PEDAL_CAT_EN', 'POWER_SUPPLY_EN'].filter(d =>
         new RegExp(`(?:const|let|var)\\s+${d}\\s*=`).test(code)
       );
@@ -1296,7 +2043,6 @@
         });
       }
 
-      // 4. Llamadas consecutivas duplicadas a saveStateToLocalStorage()
       const dupSaves = (code.match(/saveStateToLocalStorage\(\)\s*;\s*\n\s*saveStateToLocalStorage\(\)\s*;/g) || []).length;
       if (dupSaves > 0) {
         findings.push({
@@ -1306,7 +2052,6 @@
         });
       }
 
-      // 5. Referencias DOM legacy inexistentes sin protección
       const htmlOnly = code.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
       const existingDomIds = new Set([...htmlOnly.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]));
       const legacyIds = ['stat-rig-total-val', 'fin-summary-total', 'cem-notes', 'effects-catalog-grid', 'utility-catalog-grid', 'mw-catalog-grid', 'mw-counter', 'add-power-to-chain-modal'];
@@ -1325,7 +2070,6 @@
         });
       }
 
-      // 6. Sincronización de o.maxMa en syncSavedItemsWithMasterCatalog
       if (/function\s+syncSavedItemsWithMasterCatalog/.test(code) && !/o\.maxMa\s*=\s*masterOut\.maxMa/.test(code)) {
         findings.push({
           severity: 'warn',
@@ -1359,7 +2103,6 @@
       const parsedPs = parseArrayConstantFromIndex(indexRawText, 'DEFAULT_POWER_SUPPLIES_FALLBACK', parseSinglePowerSupplyObjectMeta);
       const syncMode = document.querySelector('input[name="pedal-sync-mode"]:checked')?.value || 'full';
 
-      // --- A. ANÁLISIS DE PEDALES ---
       const existingPedals = parsedPedals.items;
       const existingPedById = new Map(existingPedals.map(p => [p.id, p]));
       const existingPedByBN = new Map(
@@ -1412,7 +2155,6 @@
           changes.push({ col: 'Col N — Imagen', oldVal: current.imageUrl || '(vacío)', newVal: imgCheck.finalPath || '(vacío)' });
         }
 
-        // Auditoría de E/S (Cols H, I, J, K)
         const ioChanges = [];
         if ((current.io || '') !== (excelPedal.io || '')) ioChanges.push(`H: ${current.io || '?'} → ${excelPedal.io}`);
         if ((current.inputConfig || '') !== (excelPedal.inputConfig || '')) ioChanges.push(`I: ${current.inputConfig || '?'} → ${excelPedal.inputConfig}`);
@@ -1456,7 +2198,6 @@
 
       const removedPedals = existingPedals.filter(p => !matchedPedIds.has(p.id));
 
-      // --- B. ANÁLISIS DE FUENTES ---
       const psDiffs = [];
       const newPowerSupplies = [];
       const removedPowerSupplies = [];
@@ -1554,7 +2295,6 @@
         });
       }
 
-      // --- C. AUDITORÍA TÉCNICA PRE-VUELO ---
       const codeFindings = runCodePreflightAudit(indexRawText);
 
       analysisState = {
@@ -1628,7 +2368,6 @@
 
       let html = `<div class="space-y-4">`;
 
-      // BLOQUE 1: EQUIPO NUEVO (SI HAY) CON DECISIÓN SÍ / NO
       if (newPedals.length > 0) {
         html += `
           <div class="p-3.5 rounded-lg bg-[#181A20] border border-[#10B981]/40 space-y-2.5">
@@ -1701,10 +2440,8 @@
         `;
       }
 
-      // BLOQUE 2: DIFFS DE PEDALES Y FUENTES
       html += `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">`;
 
-      // Pedales diff
       html += `
         <div class="p-3 rounded-lg bg-[#181A20] border border-[#2A2D36] space-y-2">
           <div class="text-white font-semibold text-xs flex items-center justify-between">
@@ -1731,7 +2468,6 @@
         </div>
       `;
 
-      // Fuentes diff
       html += `
         <div class="p-3 rounded-lg bg-[#181A20] border border-[#2A2D36] space-y-2">
           <div class="text-white font-semibold text-xs flex items-center justify-between">
@@ -1760,7 +2496,6 @@
 
       html += `</div>`;
 
-      // BLOQUE 3: AUDITORÍA TÉCNICA PRE-VUELO + E/S H-K + ELIMINADOS
       html += `<details class="bg-[#181A20] border border-[#2A2D36] rounded-lg p-3" ${codeFindings.length > 0 || removedPedals.length > 0 || removedPowerSupplies.length > 0 ? 'open' : ''}>
         <summary class="cursor-pointer text-xs font-semibold text-white flex items-center justify-between select-none">
           <span><i class="fa-solid fa-stethoscope text-[#EAB308] mr-1.5"></i>Auditoría Técnica Pre-Vuelo (${codeFindings.length} hallazgos) · Eliminados (${removedPedals.length + removedPowerSupplies.length}) · E/S H–K (${ioDiffs.length})</span>
@@ -1998,7 +2733,6 @@
       }
 
       if (runDom) {
-        // Asegurar sincronización de ES/EN, E/S (Cols H-K), USD y o.maxMa al hidratar desde localStorage
         if (/function\s+syncSavedItemsWithMasterCatalog/.test(out)) {
           if (!/p\.inputConfig\s*=\s*master\.inputConfig/.test(out)) {
             out = out.replace(
@@ -2040,7 +2774,6 @@
       const parsedPs = parseArrayConstantFromIndex(indexRawText, 'DEFAULT_POWER_SUPPLIES_FALLBACK', parseSinglePowerSupplyObjectMeta);
       const syncMode = document.querySelector('input[name="pedal-sync-mode"]:checked')?.value || 'full';
 
-      // 1. Reconstruir Pedales
       const existingPedById = new Map(parsedPedals.items.map(p => [p.id, p]));
       const existingPedByBN = new Map(
         parsedPedals.items.map(p => [`${p.brand.toLowerCase()}||${p.name.toLowerCase()}`, p])
@@ -2062,7 +2795,6 @@
       });
       const newPedalsArrayContent = '\n' + rebuiltPedals.join(',\n') + '\n';
 
-      // 2. Reconstruir Fuentes
       let newPsArrayContent = null;
       let rebuiltPsCount = 0;
 
@@ -2091,7 +2823,6 @@
         newPsArrayContent = '\n' + rebuiltPsList.join(',\n') + '\n';
       }
 
-      // 3. Reemplazo quirúrgico ordenado descendente
       const replacements = [
         {
           start: parsedPedals.arrayOpenIdx,
@@ -2115,9 +2846,7 @@
         patched = patched.slice(0, rep.start) + rep.content + patched.slice(rep.end);
       });
 
-      // 4. Aplicar reglas seguras de saneamiento
       patched = applySafeCodeRules(patched);
-
       finalPatchedIndexText = patched;
 
       const origKb = (indexRawText.length / 1024).toFixed(1);
@@ -2134,7 +2863,7 @@
     }
 
     // =========================================================================
-    // PRUEBAS EN VIVO (ANTES Y DESPUÉS — MODAL Y PESTAÑA NUEVA IDÉNTICOS)
+    // PRUEBAS EN VIVO (ANTES Y DESPUÉS) & DESCARGA FINAL
     // =========================================================================
     function buildStandaloneRunnableHtml(rawHtml) {
       let html = String(rawHtml || '');
@@ -2188,9 +2917,6 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    // =========================================================================
-    // DESCARGA FINAL (.TXT Y .HTML)
-    // =========================================================================
     function downloadOutputFile(ext) {
       if (!finalPatchedIndexText) {
         showToast('Primero hacé clic en "2. Aplicar todo".', true);
