@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es" translate="no" class="dark notranslate">
 <head>
   <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Pedal Rig — Fotos de Equipamiento &amp; Auditor de Catálogo</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -46,7 +47,7 @@
           <h1 class="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-2">
             My Pedal Rig — Studio
             <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#00A8CC]/15 text-[#00A8CC] border border-[#00A8CC]/30">
-              V5.1
+              V6.4
             </span>
           </h1>
           <p class="text-[11px] text-[#9CA3AF]">
@@ -313,31 +314,15 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 bg-[#121316] border border-[#2A2D36] rounded-lg px-2.5 py-1.5 text-xs font-mono">
+            <label class="inline-flex items-center gap-1.5 bg-[#121316] border border-[#2A2D36] hover:border-[#00A8CC]/60 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white cursor-pointer select-none">
+              <input type="checkbox" id="jpg-keep-original-size" onchange="toggleKeepOriginalSizeMode()" class="accent-[#00A8CC] rounded cursor-pointer">
+              <span>Tamaño real</span>
+            </label>
+            <div id="jpg-fit-mode-wrap" class="flex items-center gap-1.5 bg-[#121316] border border-[#2A2D36] rounded-lg px-2.5 py-1.5 text-xs font-mono transition-opacity">
               <span class="text-[#9CA3AF]">Ajuste 1:1:</span>
               <select id="jpg-fit-mode-select" onchange="reprocessAllImages()" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer">
-                <option value="cover" selected class="bg-[#121316]">Recortar 1:1 (Centrado)</option>
-                <option value="contain" class="bg-[#121316]">Encuadrar completo (Blanco)</option>
-              </select>
-            </div>
-            <div class="flex items-center gap-1.5 bg-[#121316] border border-[#2A2D36] rounded-lg px-2.5 py-1.5 text-xs font-mono">
-              <span class="text-[#9CA3AF]">Margen:</span>
-              <select id="jpg-padding-select" onchange="reprocessAllImages()" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer">
-                <option value="auto-trim" class="bg-[#121316]">Eliminar bordes blancos (Auto)</option>
-                <option value="-48" class="bg-[#121316]">-48 px (Recortar margen)</option>
-                <option value="-40" class="bg-[#121316]">-40 px (Recortar margen)</option>
-                <option value="-32" class="bg-[#121316]">-32 px (Recortar margen)</option>
-                <option value="-24" class="bg-[#121316]">-24 px (Recortar margen)</option>
-                <option value="-16" class="bg-[#121316]">-16 px (Recortar margen)</option>
-                <option value="-12" class="bg-[#121316]">-12 px (Recortar margen)</option>
-                <option value="-8" class="bg-[#121316]">-8 px (Recortar margen)</option>
-                <option value="0" selected class="bg-[#121316]">0 px (Sin margen)</option>
-                <option value="8" class="bg-[#121316]">+8 px (Agregar margen)</option>
-                <option value="12" class="bg-[#121316]">+12 px (Agregar margen)</option>
-                <option value="16" class="bg-[#121316]">+16 px (Agregar margen)</option>
-                <option value="24" class="bg-[#121316]">+24 px (Agregar margen)</option>
-                <option value="32" class="bg-[#121316]">+32 px (Agregar margen)</option>
-                <option value="40" class="bg-[#121316]">+40 px (Agregar margen)</option>
+                <option value="cover" class="bg-[#121316]">Recortar 1:1 (Centrado)</option>
+                <option value="contain" selected class="bg-[#121316]">Encuadrar completo (Blanco)</option>
               </select>
             </div>
             <button id="btn-clear-images" type="button" onclick="clearAllImages()" disabled
@@ -376,7 +361,7 @@
     </section>
 
     <!-- =====================================================================
-         PESTAÑA 2: AUDITOR DE CATÁLOGO (INTACTO AL TABLERO EXISTENTE)
+         PESTAÑA 2: AUDITOR DE CATÁLOGO
          ===================================================================== -->
     <section id="panel-catalog" class="hidden space-y-4">
 
@@ -542,11 +527,11 @@
               <div class="font-semibold text-white">Saneamiento seguro del Index (sin alterar estética):</div>
               <label class="flex items-center gap-2 text-[#D1D5DB] cursor-pointer">
                 <input type="checkbox" id="opt-rule-i18n" checked class="accent-[#10B981]">
-                <span>Bloquear traductor automático (<code>notranslate</code>) y sincronizar <code>&lt;html lang&gt;</code></span>
+                <span>Bloquear traductor automático (<code>notranslate</code>), fijar idioma por defecto en <code>'en'</code> y sincronizar <code>&lt;html lang&gt;</code></span>
               </label>
               <label class="flex items-center gap-2 text-[#D1D5DB] cursor-pointer">
                 <input type="checkbox" id="opt-rule-dedup" checked class="accent-[#10B981]">
-                <span>Limpiar diccionarios redundantes y guardados duplicados en <code>localStorage</code></span>
+                <span>Limpiar guardados duplicados en <code>localStorage</code></span>
               </label>
               <label class="flex items-center gap-2 text-[#D1D5DB] cursor-pointer">
                 <input type="checkbox" id="opt-rule-dom" checked class="accent-[#10B981]">
@@ -1258,6 +1243,29 @@
     // =========================================================================
     // PESTAÑA 1 — PASO 2: EDITOR A 400x400 JPG (100% CALIDAD, MÁRGENES + ZIP)
     // =========================================================================
+    const MARGIN_SELECT_VALUES = ['auto-trim', -48, -40, -32, -24, -16, -12, -8, 0, 8, 12, 16, 24, 32, 40, 48];
+
+    function buildSingleMarginOptionsHtml(selectedVal) {
+      return MARGIN_SELECT_VALUES.map(v => {
+        const valStr = String(v);
+        const label = v === 'auto-trim'
+          ? 'Auto (Sin bordes)'
+          : (v > 0 ? `+${v} px` : `${v} px`);
+        const isSel = String(selectedVal ?? 0) === valStr ? ' selected' : '';
+        return `<option value="${valStr}" class="bg-[#121316]"${isSel}>${label}</option>`;
+      }).join('');
+    }
+
+    function toggleKeepOriginalSizeMode() {
+      const keepOrig = document.getElementById('jpg-keep-original-size')?.checked || false;
+      const fitWrap = document.getElementById('jpg-fit-mode-wrap');
+      if (fitWrap) {
+        fitWrap.classList.toggle('opacity-40', keepOrig);
+        fitWrap.classList.toggle('pointer-events-none', keepOrig);
+      }
+      reprocessAllImages();
+    }
+
     function handleImagesDrop(e) {
       e.preventDefault();
       e.stopPropagation();
@@ -1273,13 +1281,12 @@
     }
 
     async function addImageFiles(files, customBaseNames = null) {
-      const paddingRaw = document.getElementById('jpg-padding-select')?.value ?? '0';
-      const padding = paddingRaw === 'auto-trim' ? 'auto-trim' : Number(paddingRaw);
-      const fitMode = document.getElementById('jpg-fit-mode-select')?.value || 'cover';
+      const fitMode = document.getElementById('jpg-fit-mode-select')?.value || 'contain';
+      const keepOriginalSize = document.getElementById('jpg-keep-original-size')?.checked || false;
 
       for (let i = 0; i < files.length; i++) {
         try {
-          const item = await convertSingleImageTo400Jpg(files[i], 1.0, padding, fitMode);
+          const item = await convertSingleImageTo400Jpg(files[i], 1.0, 0, fitMode, keepOriginalSize);
           if (customBaseNames && customBaseNames[i]) {
             item.outputName = slugifyFilename(customBaseNames[i]);
           }
@@ -1290,7 +1297,9 @@
       }
       renderImagesGrid();
       if (files.length) {
-        showToast(`${files.length} imagen(es) ajustadas a 400×400 JPG.`);
+        showToast(keepOriginalSize
+          ? `${files.length} imagen(es) exportadas en tamaño real JPG.`
+          : `${files.length} imagen(es) ajustadas a 400×400 JPG.`);
       }
     }
 
@@ -1332,7 +1341,7 @@
       };
     }
 
-    function convertSingleImageTo400Jpg(file, quality = 1.0, padding = 0, fitMode = 'cover') {
+    function convertSingleImageTo400Jpg(file, quality = 1.0, padding = 0, fitMode = 'contain', keepOriginalSize = false) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('Error de lectura'));
@@ -1340,6 +1349,45 @@
           const img = new Image();
           img.onerror = () => reject(new Error('Imagen inválida'));
           img.onload = () => {
+            const origW = img.naturalWidth;
+            const origH = img.naturalHeight;
+            const normalizedPadding = padding === 'auto-trim' ? 'auto-trim' : (Number(padding) || 0);
+
+            if (keepOriginalSize) {
+              const canvas = document.createElement('canvas');
+              canvas.width = origW;
+              canvas.height = origH;
+              const ctx = canvas.getContext('2d');
+
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, origW, origH);
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              ctx.drawImage(img, 0, 0, origW, origH);
+
+              const dataUrl = canvas.toDataURL('image/jpeg', quality);
+              canvas.toBlob((blob) => {
+                if (!blob) {
+                  reject(new Error('Error generando JPG'));
+                  return;
+                }
+                resolve({
+                  id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                  fileRef: file,
+                  originalName: file.name || 'pedal.jpg',
+                  outputName: slugifyFilename(file.name || 'pedal'),
+                  origDims: `${origW}×${origH}`,
+                  outDims: `${origW}×${origH}`,
+                  padding: normalizedPadding,
+                  fitMode: 'original',
+                  blob,
+                  dataUrl,
+                  sizeBytes: blob.size
+                });
+              }, 'image/jpeg', quality);
+              return;
+            }
+
             const SIZE = 400;
             const canvas = document.createElement('canvas');
             canvas.width = SIZE;
@@ -1349,16 +1397,13 @@
             ctx.fillStyle = '#FFFFFF';
             ctx.fillRect(0, 0, SIZE, SIZE);
 
-            const origW = img.naturalWidth;
-            const origH = img.naturalHeight;
-
             let baseX = 0;
             let baseY = 0;
             let srcW = origW;
             let srcH = origH;
             let effectivePadding = 0;
 
-            if (padding === 'auto-trim') {
+            if (normalizedPadding === 'auto-trim') {
               const box = detectNonWhiteBoundingBox(img);
               baseX = box.x;
               baseY = box.y;
@@ -1366,7 +1411,7 @@
               srcH = box.h;
               effectivePadding = 0;
             } else {
-              effectivePadding = Number(padding) || 0;
+              effectivePadding = normalizedPadding;
             }
 
             const maxInner = effectivePadding >= 0
@@ -1376,24 +1421,12 @@
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
 
-            let cropInfo = '1:1';
             if (fitMode === 'cover') {
               const side = Math.min(srcW, srcH);
               const sx = baseX + Math.round((srcW - side) / 2);
               const sy = baseY + Math.round((srcH - side) / 2);
               const destX = Math.round((SIZE - maxInner) / 2);
               const destY = Math.round((SIZE - maxInner) / 2);
-
-              if (padding === 'auto-trim') {
-                cropInfo = 'Sin bordes';
-              } else if (effectivePadding < 0) {
-                cropInfo = `Zoom ${effectivePadding}px`;
-              } else if (srcW > srcH) {
-                cropInfo = `-${Math.round((srcW - side) / 2)}px izq/der`;
-              } else if (srcH > srcW) {
-                cropInfo = `-${Math.round((srcH - side) / 2)}px arr/abj`;
-              }
-
               ctx.drawImage(img, sx, sy, side, side, destX, destY, maxInner, maxInner);
             } else {
               const scale = Math.min(maxInner / srcW, maxInner / srcH);
@@ -1401,7 +1434,6 @@
               const drawH = Math.round(srcH * scale);
               const offsetX = Math.round((SIZE - drawW) / 2);
               const offsetY = Math.round((SIZE - drawH) / 2);
-
               ctx.drawImage(img, baseX, baseY, srcW, srcH, offsetX, offsetY, drawW, drawH);
             }
 
@@ -1417,7 +1449,8 @@
                 originalName: file.name || 'pedal.jpg',
                 outputName: slugifyFilename(file.name || 'pedal'),
                 origDims: `${origW}×${origH}`,
-                cropInfo,
+                outDims: '400×400',
+                padding: normalizedPadding,
                 fitMode,
                 blob,
                 dataUrl,
@@ -1431,15 +1464,29 @@
       });
     }
 
+    async function updateSingleImageMargin(id, rawVal) {
+      const idx = processedImages.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const item = processedImages[idx];
+      const nextPadding = rawVal === 'auto-trim' ? 'auto-trim' : Number(rawVal);
+      const fitMode = document.getElementById('jpg-fit-mode-select')?.value || 'contain';
+      const keepOriginalSize = document.getElementById('jpg-keep-original-size')?.checked || false;
+
+      const next = await convertSingleImageTo400Jpg(item.fileRef, 1.0, nextPadding, fitMode, keepOriginalSize);
+      next.id = item.id;
+      next.outputName = item.outputName;
+      processedImages[idx] = next;
+      renderImagesGrid();
+    }
+
     async function reprocessAllImages() {
       if (!processedImages.length) return;
-      const paddingRaw = document.getElementById('jpg-padding-select')?.value ?? '0';
-      const padding = paddingRaw === 'auto-trim' ? 'auto-trim' : Number(paddingRaw);
-      const fitMode = document.getElementById('jpg-fit-mode-select')?.value || 'cover';
+      const fitMode = document.getElementById('jpg-fit-mode-select')?.value || 'contain';
+      const keepOriginalSize = document.getElementById('jpg-keep-original-size')?.checked || false;
 
       const updated = [];
       for (const item of processedImages) {
-        const next = await convertSingleImageTo400Jpg(item.fileRef, 1.0, padding, fitMode);
+        const next = await convertSingleImageTo400Jpg(item.fileRef, 1.0, item.padding ?? 0, fitMode, keepOriginalSize);
         next.id = item.id;
         next.outputName = item.outputName;
         updated.push(next);
@@ -1497,13 +1544,18 @@
       const content = await zip.generateAsync({ type: 'blob' });
       const url = URL.createObjectURL(content);
       const a = document.createElement('a');
+      const keepOriginalSize = document.getElementById('jpg-keep-original-size')?.checked || false;
       a.href = url;
-      a.download = `pedales_400x400_jpg_${Date.now()}.zip`;
+      a.download = keepOriginalSize
+        ? `pedales_tamano_real_jpg_${Date.now()}.zip`
+        : `pedales_400x400_jpg_${Date.now()}.zip`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(`ZIP descargado con ${processedImages.length} imágenes 400×400 JPG.`);
+      showToast(keepOriginalSize
+        ? `ZIP descargado con ${processedImages.length} imágenes JPG en tamaño real.`
+        : `ZIP descargado con ${processedImages.length} imágenes 400×400 JPG.`);
     }
 
     function renderImagesGrid() {
@@ -1522,6 +1574,8 @@
         return;
       }
 
+      const keepOriginalSize = document.getElementById('jpg-keep-original-size')?.checked || false;
+
       grid.innerHTML = processedImages.map(item => `
         <div class="bg-[#121316] border border-[#2A2D36] rounded-lg p-2.5 flex flex-col justify-between space-y-2">
           <div class="relative bg-white rounded-md overflow-hidden aspect-square flex items-center justify-center border border-[#2A2D36]">
@@ -1534,9 +1588,15 @@
 
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-[10px] font-mono text-[#9CA3AF]">
-              <span>${item.origDims} → <strong class="text-[#10B981]">400×400</strong></span>
-              <span>${item.fitMode === 'cover' ? `<span class="text-[#00A8CC]">${escapeHtml(item.cropInfo)}</span> · ` : ''}${(item.sizeBytes / 1024).toFixed(1)} KB</span>
+              <span>${item.origDims} → <strong class="text-[#10B981]">${escapeHtml(item.outDims || '400×400')}</strong></span>
+              <span>${(item.sizeBytes / 1024).toFixed(1)} KB</span>
             </div>
+            <label class="flex items-center justify-between bg-[#181A20] border border-[#2A2D36] rounded px-2 py-1 text-[11px] font-mono ${keepOriginalSize ? 'opacity-40 pointer-events-none' : ''}">
+              <span class="text-[#9CA3AF]">Margen:</span>
+              <select onchange="updateSingleImageMargin('${item.id}', this.value)" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer">
+                ${buildSingleMarginOptionsHtml(item.padding)}
+              </select>
+            </label>
             <div class="flex items-center gap-1">
               <input type="text" value="${escapeHtml(item.outputName)}" onchange="updateImageOutputName('${item.id}', this.value)"
                 class="w-full bg-[#181A20] text-white border border-[#2A2D36] focus:border-[#00A8CC] rounded px-2 py-1 text-[11px] font-mono focus:outline-none">
@@ -1552,7 +1612,7 @@
     }
 
     // =========================================================================
-    // PESTAÑA 2: AUDITOR DE CATÁLOGO (EXACTAMENTE IGUAL AL TABLERO EXISTENTE)
+    // PESTAÑA 2: AUDITOR DE CATÁLOGO
     // =========================================================================
     function handleIndexDrop(e) {
       e.preventDefault();
@@ -2096,17 +2156,6 @@
           severity: 'warn',
           title: 'Falta <meta name="google" content="notranslate">',
           detail: 'Chrome puede traducir automáticamente nombres técnicos y marcas al alternar idiomas.'
-        });
-      }
-
-      const parallelDicts = ['PEDAL_DESC_EN', 'PEDAL_CAT_EN', 'POWER_SUPPLY_EN'].filter(d =>
-        new RegExp(`(?:const|let|var)\\s+${d}\\s*=`).test(code)
-      );
-      if (parallelDicts.length > 0) {
-        findings.push({
-          severity: 'info',
-          title: `Diccionarios paralelos redundantes (${parallelDicts.join(', ')})`,
-          detail: 'Se pueden depurar si el catálogo principal ya contiene los campos ES/EN.'
         });
       }
 
@@ -2793,6 +2842,9 @@
         if (!/name=["']google["']\s+content=["']notranslate["']/i.test(out) && /<head[^>]*>/i.test(out)) {
           out = out.replace(/<head([^>]*)>/i, `<head$1>\n  <meta name="google" content="notranslate">`);
         }
+        out = out.replace(/(<html\b[^>]*\blang=["'])(?:es|en)(["'])/i, '$1en$2');
+        out = out.replace(/(\b(?:let|var)\s+currentLang\s*=\s*)['"](?:es|en)['"]\s*;/g, "$1'en';");
+        out = out.replace(/(localStorage\.getItem\(\s*['"][^'"]*lang[^'"]*['"]\s*\)\s*\|\|\s*)['"](?:es|en)['"]/gi, "$1'en'");
       }
 
       if (runDedup) {
@@ -2935,7 +2987,7 @@
     function buildStandaloneRunnableHtml(rawHtml) {
       let html = String(rawHtml || '');
       if (!/<html/i.test(html)) {
-        html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"></head><body>${html}</body></html>`;
+        html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"></head><body>${html}</body></html>`;
       }
       return html;
     }
