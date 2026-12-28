@@ -1468,7 +1468,17 @@
       const idx = processedImages.findIndex(x => x.id === id);
       if (idx === -1) return;
       const item = processedImages[idx];
-      const nextPadding = rawVal === 'auto-trim' ? 'auto-trim' : Number(rawVal);
+      let nextPadding;
+      if (rawVal === 'auto-trim') {
+        nextPadding = 'auto-trim';
+      } else {
+        const parsed = parseInt(String(rawVal).trim(), 10);
+        if (Number.isNaN(parsed)) {
+          renderImagesGrid();
+          return;
+        }
+        nextPadding = Math.max(-180, Math.min(180, parsed));
+      }
       const fitMode = document.getElementById('jpg-fit-mode-select')?.value || 'contain';
       const keepOriginalSize = document.getElementById('jpg-keep-original-size')?.checked || false;
 
@@ -1591,12 +1601,26 @@
               <span>${item.origDims} → <strong class="text-[#10B981]">${escapeHtml(item.outDims || '400×400')}</strong></span>
               <span>${(item.sizeBytes / 1024).toFixed(1)} KB</span>
             </div>
-            <label class="flex items-center justify-between bg-[#181A20] border border-[#2A2D36] rounded px-2 py-1 text-[11px] font-mono ${keepOriginalSize ? 'opacity-40 pointer-events-none' : ''}">
-              <span class="text-[#9CA3AF]">Margen:</span>
-              <select onchange="updateSingleImageMargin('${item.id}', this.value)" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer">
-                ${buildSingleMarginOptionsHtml(item.padding)}
-              </select>
-            </label>
+            <div class="flex items-center justify-between gap-1.5 bg-[#181A20] border border-[#2A2D36] rounded px-2 py-1 text-[11px] font-mono ${keepOriginalSize ? 'opacity-40 pointer-events-none' : ''}">
+              <span class="text-[#9CA3AF] shrink-0">Margen:</span>
+              <div class="flex items-center gap-1 min-w-0">
+                <select onchange="updateSingleImageMargin('${item.id}', this.value)" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer min-w-0">
+                  ${!MARGIN_SELECT_VALUES.some(v => String(v) === String(item.padding))
+                    ? `<option value="${item.padding}" class="bg-[#121316]" selected>${Number(item.padding) > 0 ? `+${item.padding} px` : `${item.padding} px`}</option>`
+                    : ''}
+                  ${buildSingleMarginOptionsHtml(item.padding)}
+                </select>
+                <div class="flex items-center bg-[#121316] border border-[#2A2D36] focus-within:border-[#00A8CC] rounded px-1 py-0.5 shrink-0" title="Margen personalizado en px (ej: -18, 10, 25)">
+                  <input type="number" step="1" min="-180" max="180"
+                    value="${item.padding === 'auto-trim' ? '' : item.padding}"
+                    placeholder="px"
+                    onchange="updateSingleImageMargin('${item.id}', this.value)"
+                    onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }"
+                    class="w-11 bg-transparent text-white text-right text-[11px] font-mono focus:outline-none">
+                  <span class="text-[9px] text-[#9CA3AF] ml-0.5 select-none">px</span>
+                </div>
+              </div>
+            </div>
             <div class="flex items-center gap-1">
               <input type="text" value="${escapeHtml(item.outputName)}" onchange="updateImageOutputName('${item.id}', this.value)"
                 class="w-full bg-[#181A20] text-white border border-[#2A2D36] focus:border-[#00A8CC] rounded px-2 py-1 text-[11px] font-mono focus:outline-none">
