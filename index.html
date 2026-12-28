@@ -516,11 +516,11 @@
               <div class="font-semibold text-white">Modo sobre Pedales existentes en el Index:</div>
               <label class="flex items-center gap-2 text-[#D1D5DB] cursor-pointer">
                 <input type="radio" name="pedal-sync-mode" value="full" checked class="accent-[#00A8CC]">
-                <span>Completo (Recomendado): sincronizar <strong>todas las columnas A–Q</strong> (textos ES/EN, E/S I &amp; J, mA, manual, imagen y USD)</span>
+                <span>Completo (Recomendado): sincronizar <strong>todas las columnas A–Q</strong> (textos ES/EN, E/S I &amp; J, mA, <strong>voltaje Col L</strong>, manual, imagen y USD)</span>
               </label>
               <label class="flex items-center gap-2 text-[#D1D5DB] cursor-pointer">
                 <input type="radio" name="pedal-sync-mode" value="acmn" class="accent-[#00A8CC]">
-                <span>Quirúrgico: solo <strong>Cols A (ID), C (Nombre), H–K (E/S), M (Manual) y N (Imagen)</strong></span>
+                <span>Quirúrgico: solo <strong>Cols A (ID), C (Nombre), H–K (E/S), L (Voltaje), M (Manual) y N (Imagen)</strong></span>
               </label>
             </div>
             <div class="space-y-1.5">
@@ -535,7 +535,7 @@
               </label>
               <label class="flex items-center gap-2 text-[#D1D5DB] cursor-pointer">
                 <input type="checkbox" id="opt-rule-dom" checked class="accent-[#10B981]">
-                <span>Sincronizar <strong>ES/EN, E/S (Cols H–K), USD</strong> y <code>o.maxMa</code> en <code>localStorage</code></span>
+                <span>Sincronizar <strong>ES/EN, E/S (Cols H–K), Voltaje (Col L), USD</strong> y ocultar <code>• 9V</code> en pedales pasivos</span>
               </label>
             </div>
           </div>
@@ -1612,7 +1612,7 @@
     }
 
     // =========================================================================
-    // PESTAÑA 2: AUDITOR DE CATÁLOGO
+    // PESTAÑA 2: AUDITOR DE CATÁLOGO (VOLTAJE ESTRICTO COL L + SANEAMIENTO)
     // =========================================================================
     function handleIndexDrop(e) {
       e.preventDefault();
@@ -1713,7 +1713,7 @@
             const colJ_outCfg = String(row[9] ?? '').trim();
             const colK_stereoRaw = String(row[10] ?? '').trim().toLowerCase();
             const isStereo = ['true', 'sí', 'si', 'yes', '1'].includes(colK_stereoRaw);
-            const colL_volt = String(row[11] ?? '9V DC').trim();
+            const colL_volt = normalizePedalVoltageFromColL(row[11]);
             const colM_manualRaw = String(row[12] ?? '').trim();
             const manualUrl = (colM_manualRaw && colM_manualRaw.toLowerCase() !== 'sin manual' && colM_manualRaw.startsWith('http'))
               ? colM_manualRaw
@@ -1887,7 +1887,7 @@
     }
 
     // =========================================================================
-    // PARSERS DE CATÁLOGO EN INDEX
+    // PARSERS DE CATÁLOGO EN INDEX Y NORMALIZADOR ESTRICTO DE VOLTAJE (COL L)
     // =========================================================================
     function parseArrayConstantFromIndex(code, constName, itemParserFn) {
       const declRegex = new RegExp(`((?:const|let|var)\\s+${constName}\\s*=\\s*\\[)`);
@@ -1993,6 +1993,50 @@
       return m ? m[1] === 'true' : null;
     }
 
+    /**
+     * Normaliza estrictamente el voltaje leído exclusivamente desde la Columna L:
+     * - Si es número puro (ej. "9", "18"), agrega "V" -> "9V", "18V".
+     * - Si es rango o tensión válida (ej. "9V", "9V-18V", "9V DC", "12V AC"), limpia espacios.
+     * - Si está vacío, indica pasivo ("Pasivo", "Sin alimentación", "N/A", "-") o contiene textos
+     *   de auditoría ("Auditado", "Manual", "Verificado", "✓", etc.), devuelve "" (vacío).
+     */
+    function normalizePedalVoltageFromColL(rawVal) {
+      const str = String(rawVal ?? '').trim();
+      if (!str) return '';
+
+      if (/auditad|manual|verificad|pasiv|passive|sin\s*aliment|no\s*power|none|n\/a|✓|✔|✗|✘/i.test(str)) {
+        return '';
+      }
+
+      if (/^\d+(?:\.\d+)?$/.test(str)) {
+        return `${str}V`;
+      }
+
+      const bareRange = str.match(/^(\d+(?:\.\d+)?)\s*[-–/]\s*(\d+(?:\.\d+)?)$/);
+      if (bareRange) {
+        return `${bareRange[1]}V-${bareRange[2]}V`;
+      }
+
+      const voltRange = str.match(/^(\d+(?:\.\d+)?)\s*V?\s*[-–/]\s*(\d+(?:\.\d+)?)\s*V(?:\s*(?:DC|AC))?$/i);
+      if (voltRange) {
+        return `${voltRange[1]}V-${voltRange[2]}V`;
+      }
+
+      const singleVolt = str.match(/^(\d+(?:\.\d+)?)\s*V(?:\s*(?:DC|AC))?$/i);
+      if (singleVolt) {
+        const suffix = /\bAC\b/i.test(str) ? 'VAC' : 'V';
+        return `${singleVolt[1]}${suffix}`;
+      }
+
+      return '';
+    }
+
+    function isInvalidAuditVoltageValue(val) {
+      const str = String(val ?? '').trim();
+      if (!str) return false;
+      return normalizePedalVoltageFromColL(str) === '';
+    }
+
     function parseSinglePedalObjectMeta(rawObj) {
       return {
         id: extractPropString(rawObj, 'id'),
@@ -2006,6 +2050,7 @@
         inputConfig: extractPropString(rawObj, 'inputConfig'),
         outputConfig: extractPropString(rawObj, 'outputConfig'),
         isStereo: extractPropBool(rawObj, 'isStereo'),
+        voltage: extractPropString(rawObj, 'voltage'),
         manualUrl: extractPropNullableString(rawObj, 'manualUrl'),
         imageUrl: extractPropString(rawObj, 'imageUrl'),
         description: extractPropString(rawObj, 'description'),
@@ -2159,6 +2204,14 @@
         });
       }
 
+      if (/let\s+currentLang\s*=\s*['"]es['"]/.test(code)) {
+        findings.push({
+          severity: 'info',
+          title: 'Idioma por defecto en español (currentLang = \'es\')',
+          detail: 'Se ajustará a inglés (\'en\') y sincronizará document.documentElement.lang.'
+        });
+      }
+
       const dupSaves = (code.match(/saveStateToLocalStorage\(\)\s*;\s*\n\s*saveStateToLocalStorage\(\)\s*;/g) || []).length;
       if (dupSaves > 0) {
         findings.push({
@@ -2168,29 +2221,11 @@
         });
       }
 
-      const htmlOnly = code.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
-      const existingDomIds = new Set([...htmlOnly.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]));
-      const legacyIds = ['stat-rig-total-val', 'fin-summary-total', 'cem-notes', 'effects-catalog-grid', 'utility-catalog-grid', 'mw-catalog-grid', 'mw-counter', 'add-power-to-chain-modal'];
-      const unguardedMissing = [];
-      legacyIds.forEach(id => {
-        if (!existingDomIds.has(id)) {
-          const rx = new RegExp(`(?<!\\()document\\.getElementById\\(['"]${id}['"]\\)(?!\\s*\\|\\|\\s*null)`);
-          if (rx.test(code)) unguardedMissing.push(`#${id}`);
-        }
-      });
-      if (unguardedMissing.length > 0) {
-        findings.push({
-          severity: 'warn',
-          title: `${unguardedMissing.length} referencia(s) DOM legacy sin blindar`,
-          detail: unguardedMissing.join(', ')
-        });
-      }
-
       if (/function\s+syncSavedItemsWithMasterCatalog/.test(code) && !/o\.maxMa\s*=\s*masterOut\.maxMa/.test(code)) {
         findings.push({
           severity: 'warn',
-          title: 'syncSavedItemsWithMasterCatalog() no actualiza o.maxMa en localStorage',
-          detail: 'Las fuentes ya guardadas en el navegador conservarían su mA viejo hasta forzar o.maxMa = masterOut.maxMa.'
+          title: 'syncSavedItemsWithMasterCatalog() no actualiza o.maxMa ni voltage en localStorage',
+          detail: 'Los pedales y fuentes ya guardados conservarían valores viejos hasta sincronizarlos.'
         });
       }
 
@@ -2198,7 +2233,7 @@
     }
 
     // =========================================================================
-    // 1. ANALIZAR (PRE-VUELO + DIFF CATÁLOGO DE UN SAQUE)
+    // 1. ANALIZAR (PRE-VUELO + DIFF CATÁLOGO)
     // =========================================================================
     function runUnifiedAnalysis() {
       if (!indexRawText.trim()) {
@@ -2219,6 +2254,7 @@
       const parsedPs = parseArrayConstantFromIndex(indexRawText, 'DEFAULT_POWER_SUPPLIES_FALLBACK', parseSinglePowerSupplyObjectMeta);
       const syncMode = document.querySelector('input[name="pedal-sync-mode"]:checked')?.value || 'full';
 
+      // --- A. ANÁLISIS DE PEDALES ---
       const existingPedals = parsedPedals.items;
       const existingPedById = new Map(existingPedals.map(p => [p.id, p]));
       const existingPedByBN = new Map(
@@ -2271,6 +2307,18 @@
           changes.push({ col: 'Col N — Imagen', oldVal: current.imageUrl || '(vacío)', newVal: imgCheck.finalPath || '(vacío)' });
         }
 
+        // Auditoría y saneamiento estricto de Voltaje (Col L exclusivamente)
+        const curVolt = String(current.voltage ?? '').trim();
+        const nextVolt = excelPedal.voltage;
+        if (curVolt !== nextVolt) {
+          const invalidFlag = isInvalidAuditVoltageValue(curVolt) ? ' [Texto auditoría limpiado]' : '';
+          changes.push({
+            col: `Col L — Voltaje${invalidFlag}`,
+            oldVal: curVolt === '' ? '"" (vacío)' : curVolt,
+            newVal: nextVolt === '' ? '"" (vacío / pasivo)' : nextVolt
+          });
+        }
+
         const ioChanges = [];
         if ((current.io || '') !== (excelPedal.io || '')) ioChanges.push(`H: ${current.io || '?'} → ${excelPedal.io}`);
         if ((current.inputConfig || '') !== (excelPedal.inputConfig || '')) ioChanges.push(`I: ${current.inputConfig || '?'} → ${excelPedal.inputConfig}`);
@@ -2314,6 +2362,7 @@
 
       const removedPedals = existingPedals.filter(p => !matchedPedIds.has(p.id));
 
+      // --- B. ANÁLISIS DE FUENTES ---
       const psDiffs = [];
       const newPowerSupplies = [];
       const removedPowerSupplies = [];
@@ -2512,7 +2561,7 @@
                     <input type="checkbox" ${selectedNewIds.has(np.id) ? 'checked' : ''} onchange="toggleNewPedalCheckbox('${escapeHtml(np.id)}', this.checked)" class="accent-[#10B981]">
                     <span class="text-white truncate">${escapeHtml(np.brand)} — ${escapeHtml(np.name)} <span class="text-[#00A8CC]">[${escapeHtml(np.id)}]</span></span>
                   </div>
-                  <span class="text-[10px] text-[#9CA3AF] shrink-0">${np.maDraw}mA · USD $${np.priceUsd}</span>
+                  <span class="text-[10px] text-[#9CA3AF] shrink-0">${np.voltage || 'Pasivo'} · ${np.maDraw}mA · USD $${np.priceUsd}</span>
                 </label>
               `).join('')}
             </div>
@@ -2660,7 +2709,7 @@
     }
 
     // =========================================================================
-    // 2. APLICAR TODO DE UN SAQUE (CATÁLOGO + REGLAS SEGURAS)
+    // 2. APLICAR TODO DE UN SAQUE (CATÁLOGO + VOLTAJE COL L + REGLAS SEGURAS)
     // =========================================================================
     function replaceStringPropInRaw(rawText, propName, newVal) {
       const serialized = JSON.stringify(String(newVal));
@@ -2707,6 +2756,16 @@
       updated = replaceNullablePropInRaw(updated, 'manualUrl', excelPedal.manualUrl);
       updated = replaceStringPropInRaw(updated, 'imageUrl', normalizedImagePath);
 
+      // Siempre sincronizar "voltage" exclusivamente desde Columna L (sobrescribiendo textos de auditoría o dejando "" en pasivos)
+      if (/["']?voltage["']?\s*:/.test(updated)) {
+        updated = replaceStringPropInRaw(updated, 'voltage', excelPedal.voltage);
+      } else {
+        updated = updated.replace(
+          /(["']?isStereo["']?\s*:\s*(?:true|false),?)/,
+          `$1\n    "voltage": ${JSON.stringify(excelPedal.voltage)},`
+        );
+      }
+
       if (mode === 'full') {
         updated = replaceStringPropInRaw(updated, 'brand', excelPedal.brand);
         updated = replaceStringPropInRaw(updated, 'category', excelPedal.category);
@@ -2751,7 +2810,7 @@
         inputConfig: excelPedal.inputConfig,
         outputConfig: excelPedal.outputConfig,
         isStereo: Boolean(excelPedal.isStereo),
-        voltage: excelPedal.voltage || '9V DC',
+        voltage: excelPedal.voltage,
         manualUrl: excelPedal.manualUrl || null,
         imageUrl: normalizedImagePath,
         description: excelPedal.description,
@@ -2842,9 +2901,14 @@
         if (!/name=["']google["']\s+content=["']notranslate["']/i.test(out) && /<head[^>]*>/i.test(out)) {
           out = out.replace(/<head([^>]*)>/i, `<head$1>\n  <meta name="google" content="notranslate">`);
         }
-        out = out.replace(/(<html\b[^>]*\blang=["'])(?:es|en)(["'])/i, '$1en$2');
-        out = out.replace(/(\b(?:let|var)\s+currentLang\s*=\s*)['"](?:es|en)['"]\s*;/g, "$1'en';");
-        out = out.replace(/(localStorage\.getItem\(\s*['"][^'"]*lang[^'"]*['"]\s*\)\s*\|\|\s*)['"](?:es|en)['"]/gi, "$1'en'");
+        out = out.replace(/<html\s+lang=["']es["']/i, '<html lang="en"');
+        out = out.replace(/let\s+currentLang\s*=\s*['"]es['"]\s*;/, `let currentLang = 'en';`);
+        if (/function\s+setLanguage\s*\(\s*lang\s*\)\s*\{/.test(out) && !/document\.documentElement\.lang\s*=\s*currentLang/.test(out)) {
+          out = out.replace(
+            /(function\s+setLanguage\s*\(\s*lang\s*\)\s*\{)/,
+            `$1\n      document.documentElement.lang = (lang === 'en' ? 'en' : 'es');`
+          );
+        }
       }
 
       if (runDedup) {
@@ -2852,11 +2916,22 @@
       }
 
       if (runDom) {
+        // Evitar fallback '9V' en tarjetas del Catálogo Maestro y del pedal/inspector cuando pedal.voltage es ""
+        out = out.replace(
+          /<span>•<\/span>\s*<span>\$\{\s*(p|pedal)\.voltage\s*\|\|\s*['"]9V['"]\s*\}<\/span>\s*<span>•<\/span>/g,
+          '${($1.voltage && String($1.voltage).trim()) ? `<span>•</span><span>${$1.voltage}</span>` : ""}<span>•</span>'
+        );
+        out = out.replace(
+          /\$\{\s*(p|pedal)\.voltage\s*\|\|\s*['"]9V['"]\s*\}/g,
+          '${($1.voltage && String($1.voltage).trim()) ? $1.voltage : ""}'
+        );
+
+        // Sincronización en localStorage (syncSavedItemsWithMasterCatalog): ES/EN, E/S (Cols H-K), Voltaje (Col L), USD y o.maxMa
         if (/function\s+syncSavedItemsWithMasterCatalog/.test(out)) {
           if (!/p\.inputConfig\s*=\s*master\.inputConfig/.test(out)) {
             out = out.replace(
               /(if\s*\(\s*master\.descriptionEn\s*\)\s*\{\s*p\.descriptionEn\s*=\s*master\.descriptionEn\s*;\s*\})/,
-              `$1\n        if (master.description) { p.description = master.description; p.desc = master.description; }\n        if (master.categoryEn) p.categoryEn = master.categoryEn;\n        if (typeof master.priceUsd === 'number') p.priceUsd = master.priceUsd;\n        if (master.io) p.io = master.io;\n        if (master.inputConfig) p.inputConfig = master.inputConfig;\n        if (master.outputConfig) p.outputConfig = master.outputConfig;\n        if (typeof master.isStereo === 'boolean') p.isStereo = master.isStereo;`
+              `$1\n        if (master.description) { p.description = master.description; p.desc = master.description; }\n        if (master.categoryEn) p.categoryEn = master.categoryEn;\n        if (typeof master.priceUsd === 'number') p.priceUsd = master.priceUsd;\n        if (master.io) p.io = master.io;\n        if (master.inputConfig) p.inputConfig = master.inputConfig;\n        if (master.outputConfig) p.outputConfig = master.outputConfig;\n        if (typeof master.isStereo === 'boolean') p.isStereo = master.isStereo;\n        if (typeof master.voltage === 'string') p.voltage = master.voltage;`
             );
           }
           if (!/o\.maxMa\s*=\s*masterOut\.maxMa/.test(out)) {
@@ -2893,6 +2968,7 @@
       const parsedPs = parseArrayConstantFromIndex(indexRawText, 'DEFAULT_POWER_SUPPLIES_FALLBACK', parseSinglePowerSupplyObjectMeta);
       const syncMode = document.querySelector('input[name="pedal-sync-mode"]:checked')?.value || 'full';
 
+      // 1. Reconstruir Pedales
       const existingPedById = new Map(parsedPedals.items.map(p => [p.id, p]));
       const existingPedByBN = new Map(
         parsedPedals.items.map(p => [`${p.brand.toLowerCase()}||${p.name.toLowerCase()}`, p])
@@ -2914,6 +2990,7 @@
       });
       const newPedalsArrayContent = '\n' + rebuiltPedals.join(',\n') + '\n';
 
+      // 2. Reconstruir Fuentes
       let newPsArrayContent = null;
       let rebuiltPsCount = 0;
 
@@ -2942,6 +3019,7 @@
         newPsArrayContent = '\n' + rebuiltPsList.join(',\n') + '\n';
       }
 
+      // 3. Reemplazo quirúrgico ordenado descendente
       const replacements = [
         {
           start: parsedPedals.arrayOpenIdx,
@@ -2965,7 +3043,9 @@
         patched = patched.slice(0, rep.start) + rep.content + patched.slice(rep.end);
       });
 
+      // 4. Aplicar reglas seguras de saneamiento
       patched = applySafeCodeRules(patched);
+
       finalPatchedIndexText = patched;
 
       const origKb = (indexRawText.length / 1024).toFixed(1);
@@ -2982,7 +3062,7 @@
     }
 
     // =========================================================================
-    // PRUEBAS EN VIVO (ANTES Y DESPUÉS) & DESCARGA FINAL
+    // PRUEBAS EN VIVO (ANTES Y DESPUÉS)
     // =========================================================================
     function buildStandaloneRunnableHtml(rawHtml) {
       let html = String(rawHtml || '');
@@ -3036,6 +3116,9 @@
       if (modal) modal.classList.add('hidden');
     }
 
+    // =========================================================================
+    // DESCARGA FINAL (.TXT Y .HTML)
+    // =========================================================================
     function downloadOutputFile(ext) {
       if (!finalPatchedIndexText) {
         showToast('Primero hacé clic en "2. Aplicar todo".', true);
